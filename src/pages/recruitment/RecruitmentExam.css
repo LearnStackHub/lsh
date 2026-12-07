@@ -472,6 +472,15 @@
   color: #059669;
 }
 
+.recruitment-complete-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  max-width: 20rem;
+  margin: 1.25rem auto 0;
+}
+
 .recruitment-closed-icon {
   color: #d97706;
 }
@@ -819,6 +828,13 @@ body.rex-body-lock {
   color: #334155;
 }
 
+.rex-q-section--theory {
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid #e0e7ff;
+  background: #f8fafc;
+}
+
 .rex-q-section--ask {
   padding-top: 0.25rem;
   border-top: 1px solid #e2e8f0;
@@ -832,28 +848,48 @@ body.rex-body-lock {
   color: #0f172a;
 }
 
-/* Override global App.css `code { border, padding }` inside exam shell */
-.rex pre.rex-question-code {
-  margin: 0;
-  padding: 1rem 1.15rem;
-  border-radius: 10px;
-  border: 1px solid #1e293b;
-  background: #1e293b;
-  color: #f1f5f9;
+.rex-code-panel {
+  display: flex;
+  align-items: stretch;
+  border-radius: 12px;
+  border: 1px solid #dbeafe;
+  background: #f8faff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.06);
+}
+
+.rex-code-gutter {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0.75rem 1rem 0.85rem;
+  border-right: 1px solid #e2e8f0;
+  background: #f1f5f9;
   font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
   font-size: clamp(0.88rem, 1.9vw, 1rem);
   line-height: 1.65;
-  overflow-x: auto;
-  white-space: pre;
-  tab-size: 2;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  color: #94a3b8;
+  text-align: right;
+  user-select: none;
 }
 
-.rex pre.rex-question-code code {
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
+.rex-code-gutter-line {
+  display: block;
+  min-height: calc(1.65em);
+  white-space: nowrap;
+}
+
+.rex-code-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.rex-code-panel .rex-code-source code,
+.rex-code-panel .rex-code-source code span {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+  font-size: clamp(0.88rem, 1.9vw, 1rem) !important;
+  line-height: 1.65 !important;
   background: transparent !important;
   border: none !important;
   padding: 0 !important;

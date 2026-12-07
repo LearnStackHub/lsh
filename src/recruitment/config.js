@@ -1,10 +1,10 @@
-export const RECRUITMENT_EXAM_PATH = '/assessment';
+export const RECRUITMENT_EXAM_PATH = '/l1assessment';
 
 /** Set to true to reopen Assessment L1 before the next scheduled window. */
 export const ASSESSMENT_FORCE_OPEN = false;
 
 /** Registrations close at this time (IST). Format: ISO 8601 with offset. */
-export const ASSESSMENT_CLOSES_AT = '2026-10-25T15:00:00+05:30';
+export const ASSESSMENT_CLOSES_AT = '2026-12-14T13:00:00+05:30';
 
 export function isAssessmentOpen() {
   if (ASSESSMENT_FORCE_OPEN) return true;
@@ -24,3 +24,12 @@ export const WEBCAM_NO_FACE_STRIKES = 2;
 export const WEBCAM_MOBILE_STRIKES = 2;
 export const MOBILE_DETECTION_MIN_SCORE = 0.55;
 export const MAX_PROCTORING_ERROR_LOG = 60;
+
+/** Minimum wait before the same email/mobile can register again (one calendar quarter). */
+export const ASSESSMENT_RETAKE_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
+
+/**
+ * When false, email/mobile cooldown is enforced only at registration (before the exam).
+ * Submit skips a second Firestore lookup — faster saves on exam day; registration already blocked retakes.
+ */
+export const ASSESSMENT_DUPLICATE_CHECK_AT_SUBMIT = false;

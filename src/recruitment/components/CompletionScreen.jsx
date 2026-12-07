@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ASSESSMENT_SUBMIT_FALLBACK, sanitizeAssessmentError } from '../assessmentUserMessages';
 import RecruitmentLogo from './RecruitmentLogo';
 
-export default function CompletionScreen({ submitting, error }) {
+export default function CompletionScreen({ submitting, error, onRetrySubmit }) {
   if (submitting) {
     return (
       <div className="recruitment-complete">
@@ -23,10 +23,17 @@ export default function CompletionScreen({ submitting, error }) {
         <p className="recruitment-error">
           {sanitizeAssessmentError(error, ASSESSMENT_SUBMIT_FALLBACK)}
         </p>
-        <Link to="/" className="recruitment-btn recruitment-btn-primary">
-          <Home size={18} aria-hidden />
-          Return to home
-        </Link>
+        <div className="recruitment-complete-actions">
+          {onRetrySubmit ? (
+            <button type="button" className="recruitment-btn recruitment-btn-primary" onClick={onRetrySubmit}>
+              Try submitting again
+            </button>
+          ) : null}
+          <Link to="/" className="recruitment-btn recruitment-btn-ghost">
+            <Home size={18} aria-hidden />
+            Return to home
+          </Link>
+        </div>
       </div>
     );
   }

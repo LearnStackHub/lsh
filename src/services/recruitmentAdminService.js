@@ -7,11 +7,13 @@ async function getAuthToken() {
   return auth.currentUser.getIdToken(true);
 }
 
-async function adminFetch(path) {
+async function adminFetch(path, options = {}) {
   const token = await getAuthToken();
   const response = await fetch(path, {
+    ...options,
     headers: {
       Authorization: `Bearer ${token}`,
+      ...(options.headers || {}),
     },
   });
 
@@ -47,6 +49,15 @@ export async function fetchRecruitmentSubmissions() {
 
 export async function fetchRecruitmentSubmission(id) {
   const payload = await adminFetch(`/api/recruitment-exams?id=${encodeURIComponent(id)}`);
+  return payload.submission;
+}
+
+export async function allowRecruitmentEarlyRetake(submissionId) {
+  const payload = await adminFetch('/api/recruitment-exams', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: submissionId, retakeAllowed: true }),
+  });
   return payload.submission;
 }
 

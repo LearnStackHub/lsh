@@ -39,21 +39,43 @@ async function verifyAdminRequest(req) {
   }
 
   const { getFirestore } = await import('firebase-admin/firestore');
-  return { app, db: getFirestore(app) };
+  return { app, db: getFirestore(app), email };
 }
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
   try {
-    if (req.method !== 'GET') {
-      res.status(405).json({ error: 'Method not allowed' });
-      return;
-    }
-
     const verified = await verifyAdminRequest(req);
     if (verified.error) {
       res.status(verified.error.status).json(verified.error.body);
+      return;
+    }
+
+  if (req.method === 'PATCH') {
+    const { parseJsonBody } = await import('../_lib/razorpay.js');
+    const { setRecruitmentRetakeAllowed } = await import('../_lib/recruitmentExams.js');
+    const body = parseJsonBody(req);
+    const submissionId = String(body?.id || body?.submissionId || '').trim();
+    if (!submissionId || body?.retakeAllowed !== true) {
+      res.status(400).json({ error: 'Provide submission id and retakeAllowed: true' });
+      return;
+    }
+
+    const result = await setRecruitmentRetakeAllowed(verified.db, submissionId, verified.email || '');
+    if (!result.ok) {
+      res.status(404).json({ error: result.error || 'Not found' });
+      return;
+    }
+
+    const { getRecruitmentExamById } = await import('../_lib/recruitmentExams.js');
+    const submission = await getRecruitmentExamById(verified.db, submissionId);
+    res.status(200).json({ ok: true, submission });
+    return;
+  }
+
+    if (req.method !== 'GET') {
+      res.status(405).json({ error: 'Method not allowed' });
       return;
     }
 

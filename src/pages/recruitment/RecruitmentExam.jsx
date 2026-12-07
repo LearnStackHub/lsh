@@ -30,6 +30,7 @@ export default function RecruitmentExam() {
   const containerRef = useRef(null);
   const examStartRef = useRef(null);
   const submittedRef = useRef(false);
+  const lastSubmitReasonRef = useRef('');
   const webcamRef = useRef({ stopCamera: () => {}, getMetrics: () => ({}) });
 
   const securityRef = useRef({ tabSwitchCount: 0, securityWarnings: 0 });
@@ -52,8 +53,12 @@ export default function RecruitmentExam() {
         : 0;
 
       try {
+        if (!candidate.registrationId) {
+          throw new Error('Registration session missing. Please register again from the start.');
+        }
+
         await submitRecruitmentExam({
-          ...candidate,
+          registrationId: candidate.registrationId,
           answers: selectedAnswers,
           questions: questions.map((q) => ({ id: q.id, correctAnswer: q.correctAnswer })),
           security: {
@@ -65,6 +70,11 @@ export default function RecruitmentExam() {
           },
           timeTakenSeconds,
         });
+        try {
+          sessionStorage.removeItem('lshAssessmentRegistrationId');
+        } catch {
+          /* ignore */
+        }
         setSubmitting(false);
       } catch (error) {
         submittedRef.current = false;

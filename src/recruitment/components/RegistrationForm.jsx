@@ -6,7 +6,7 @@ import {
   ASSESSMENT_REGISTER_FALLBACK,
   sanitizeAssessmentError,
 } from '../assessmentUserMessages';
-import { checkRecruitmentRegistration } from '../../services/recruitmentExamService';
+import { saveRecruitmentRegistration } from '../../services/recruitmentExamService';
 import { compressDataUrl } from '../compressImage';
 
 const EMPTY_FORM = {
@@ -183,7 +183,7 @@ export default function RegistrationForm({ onSubmit, submitting }) {
     if (form.studiedInGovt === 'yes' && !form.govtInstitutionName.trim()) {
       return 'Enter your government school or college name.';
     }
-    if (!form.hasLshCertificate) return 'Select whether you have a LearnStackHub internship certificate.';
+    if (!form.hasLshCertificate) return 'Select whether you have a LearnStackHub certificate.';
     if (form.hasLshCertificate === 'yes' && !form.lshCertificateId.trim()) {
       return 'Enter your LearnStackHub certificate ID.';
     }
@@ -213,11 +213,25 @@ export default function RegistrationForm({ onSubmit, submitting }) {
     setError('');
 
     try {
-      await checkRecruitmentRegistration({
+      const { registrationId } = await saveRecruitmentRegistration(payload);
+      if (registrationId) {
+        try {
+          sessionStorage.setItem('lshAssessmentRegistrationId', registrationId);
+        } catch {
+          /* ignore */
+        }
+      }
+      onSubmit({
+        registrationId,
+        name: payload.name,
         email: payload.email,
         mobile: payload.mobile,
+        experience: payload.experience,
+        studiedInGovt: payload.studiedInGovt,
+        govtInstitutionName: payload.govtInstitutionName,
+        hasLshCertificate: payload.hasLshCertificate,
+        lshCertificateId: payload.lshCertificateId,
       });
-      onSubmit(payload);
     } catch (err) {
       setError(sanitizeAssessmentError(err?.message, ASSESSMENT_REGISTER_FALLBACK));
     } finally {
@@ -238,7 +252,8 @@ export default function RegistrationForm({ onSubmit, submitting }) {
         <ol className="recruitment-instructions-list">
           <li>
             Fill in your <strong>personal details</strong> exactly as on your PAN card. Use a valid email and
-            10-digit mobile number — each can be used only once for this assessment.
+            10-digit mobile number — each must be unique. After you complete the exam, you cannot retake for 3 months
+            unless LearnStackHub approves an earlier retake.
           </li>
           <li>
             For <strong>PAN verification</strong>, keep your physical PAN card handy. You must capture a live photo
@@ -343,7 +358,7 @@ export default function RegistrationForm({ onSubmit, submitting }) {
       )}
 
         <fieldset className="recruitment-field-group">
-          <legend>Do you have a LearnStackHub internship certificate?</legend>
+          <legend>Do you have a LearnStackHub certificate?</legend>
           <div className="recruitment-yesno">
             <label className="recruitment-yesno-option">
               <input
@@ -482,7 +497,7 @@ export default function RegistrationForm({ onSubmit, submitting }) {
         {submitting || checkingRegistration ? (
           <>
             <Loader2 size={18} className="spin-icon" aria-hidden />
-            {checkingRegistration ? 'Checking details…' : 'Starting exam…'}
+            Please wait a moment, starting the exam…
           </>
         ) : (
           'Submit details & start exam'

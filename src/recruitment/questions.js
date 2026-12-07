@@ -1,8 +1,15 @@
 import { TOTAL_QUESTIONS } from './config';
 
-/** 60 medium intern MCQs (plain + some program snippets); exam picks 45 at random; options shuffled per question. */
+/** Intern MCQs (theory + program snippets). Exam picks 45 with minimum coverage for Java, React, and AWS. */
 
-export const QUESTION_BANK_SIZE = 60;
+export const QUESTION_BANK_SIZE = 90;
+
+/** Guaranteed counts per exam paper (must fit in bank size per topic). */
+export const EXAM_TOPIC_MINIMUMS = {
+  Java: 10,
+  React: 8,
+  AWS: 8,
+};
 
 export const recruitmentQuestions = [
   // Software Engineering (10)
@@ -506,6 +513,337 @@ export const recruitmentQuestions = [
     options: ['Edit old commit SHA manually in .git/objects', 'git revert <sha> so history stays for collaborators', 'git reset --hard and force push without telling team', 'Delete main branch on remote'],
     correctAnswer: 1,
   },
+
+  // Java — additional coding (10)
+  {
+    id: 61,
+    topic: 'Java',
+    question:
+      'What will be the output of the following Java program?\n\nProgram:\npublic class Test {\n  public static void main(String[] args) {\n    String s = null;\n    System.out.println(s == null ? "Null" : "Not Null");\n  }\n}',
+    options: ['Null', 'Not Null', 'Compilation Error', 'Runtime Error'],
+    correctAnswer: 0,
+  },
+  {
+    id: 62,
+    topic: 'Java',
+    question:
+      'Autoboxing and == on Integer cache.\nWhat is the output of the following program?\n\nProgram:\nInteger a = 127;\nInteger b = 127;\nSystem.out.println(a == b);',
+    options: ['true', 'false', 'Compile error', 'NullPointerException'],
+    correctAnswer: 0,
+  },
+  {
+    id: 63,
+    topic: 'Java',
+    question:
+      'What is the output of the following program?\n\nProgram:\nString s = "Java";\ns.concat("Script");\nSystem.out.println(s);',
+    options: ['Java', 'JavaScript', 'Compile error', 'null'],
+    correctAnswer: 0,
+  },
+  {
+    id: 64,
+    topic: 'Java',
+    question:
+      'Theory:\nChecked exceptions must be declared or handled; unchecked extend RuntimeException.\n\nWhich compiles without adding throws or try/catch?',
+    options: [
+      'void m() { throw new IOException("io"); }',
+      'void m() { throw new RuntimeException("bad"); }',
+      'void m() throws Exception { throw new IOException("io"); } without throws on caller',
+      'void m() { Class.forName("missing"); } without handling',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 65,
+    topic: 'Java',
+    question:
+      'What is the output of the following program?\n\nProgram:\nList<String> list = Arrays.asList("a", "b");\nlist.add("c");\nSystem.out.println(list.size());',
+    options: ['3', '2', 'UnsupportedOperationException', 'Compile error only'],
+    correctAnswer: 2,
+  },
+  {
+    id: 66,
+    topic: 'Java',
+    question:
+      'What is the output of the following program?\n\nProgram:\nint x = 5;\nSystem.out.println(x++ + ++x);',
+    options: ['10', '11', '12', '13'],
+    correctAnswer: 2,
+  },
+  {
+    id: 67,
+    topic: 'Java',
+    question:
+      'Interface default methods can provide implementation.\nA class implements MyIface with default greet().\nWhat happens if the class does not override greet()?',
+    options: [
+      'Compile error until class defines greet()',
+      'Class inherits the default implementation from the interface',
+      'JVM skips the method at runtime',
+      'Interface default methods run only in abstract classes',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 68,
+    topic: 'Java',
+    question:
+      'What is the output of the following program?\n\nProgram:\nlong count = Stream.of(1, 2, 3, 4).filter(n -> n % 2 == 0).count();\nSystem.out.println(count);',
+    options: ['4', '2', '0', 'Compile error on count()'],
+    correctAnswer: 1,
+  },
+  {
+    id: 69,
+    topic: 'Java',
+    question:
+      'Theory:\nString literals live in the string pool; new String() creates heap objects.\n\nWhat is the output of the following program?\n\nProgram:\nString a = "hi";\nString b = "hi";\nString c = new String("hi");\nSystem.out.println(a == b);\nSystem.out.println(a == c);',
+    options: ['true then true', 'true then false', 'false then true', 'false then false'],
+    correctAnswer: 1,
+  },
+  {
+    id: 70,
+    topic: 'Java',
+    question:
+      'What is the output of the following program?\n\nProgram:\ntry {\n  int[] arr = new int[2];\n  arr[3] = 10;\n} catch (ArrayIndexOutOfBoundsException e) {\n  System.out.print("caught");\n}\nSystem.out.print("done");',
+    options: ['caughtdone', 'done only', 'No output; crash before catch', 'Compile error'],
+    correctAnswer: 0,
+  },
+
+  // React (10)
+  {
+    id: 71,
+    topic: 'React',
+    question:
+      'Theory:\nProps flow one way from parent to child and should be treated as read-only in the child.\n\nWhy is mutating props inside a child component a bad practice?',
+    options: [
+      'React auto-syncs mutated props to the database',
+      'It breaks predictable rendering and can desync parent state',
+      'Props cannot hold strings or numbers',
+      'Only class components may read props',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 72,
+    topic: 'React',
+    question:
+      'What is the output of the following program?\n\nProgram:\nfunction App() {\n  const [n, setN] = React.useState(0);\n  React.useEffect(() => {\n    setN(5);\n  }, []);\n  return n;\n}\n// First client render, then effect runs once on mount.',
+    options: [
+      'Always 0 forever',
+      '0 on first paint, then 5 after effect runs',
+      '5 on first paint before effect',
+      'Throws because useEffect cannot call setState',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 73,
+    topic: 'React',
+    question:
+      'Lists should use a stable key prop.\nTwo sibling rows swap positions in state.\nWhat is a main reason keys help React?',
+    options: [
+      'Keys encrypt props before rendering',
+      'Keys help match list items across renders for efficient updates',
+      'Keys are required only for class components',
+      'Keys replace the need for useState in lists',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 74,
+    topic: 'React',
+    question:
+      'What is the output of the following program?\n\nProgram:\nconst ok = true;\nconst count = 0;\nreturn (\n  <div>{ok && <span>Yes</span>}{count && <span>N</span>}</div>\n);',
+    options: ['Renders Yes and N', 'Renders Yes only', 'Renders 0 visible on screen', 'Compile error in JSX'],
+    correctAnswer: 2,
+  },
+  {
+    id: 75,
+    topic: 'React',
+    question:
+      'Theory:\nControlled inputs tie form field value to React state.\n\nWhat updates the text in a controlled <input value={text} />?',
+    options: [
+      'Browser updates value without React',
+      'onChange handler updates state that feeds value prop',
+      'Only defaultValue may be used with state',
+      'React copies DOM value every 10 seconds automatically',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 76,
+    topic: 'React',
+    question:
+      'What is the output of the following program?\n\nProgram:\nfunction Counter() {\n  const [n, setN] = React.useState(0);\n  const add = () => setN(n => n + 1);\n  add();\n  add();\n  return n;\n}\n// Single render; add called twice during render (unusual pattern).',
+    options: ['0 until next click', '1', '2', 'Throws: cannot call setState during render'],
+    correctAnswer: 3,
+  },
+  {
+    id: 77,
+    topic: 'React',
+    question:
+      'useMemo memoizes a computed value between renders when dependencies are unchanged.\n\nWhen is useMemo most appropriate?',
+    options: [
+      'To replace all useEffect hooks',
+      'To avoid repeating expensive calculations on every render',
+      'To store API credentials in the client bundle',
+      'To force a child to unmount on each keystroke',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 78,
+    topic: 'React',
+    question:
+      'What is the output of the following program?\n\nProgram:\nfunction Box({ title }) {\n  return <h1>{title}</h1>;\n}\n<Box title="LSH" />',
+    options: ['Renders empty h1', 'Renders h1 with text LSH', 'Renders literal string {title}', 'Error: title prop forbidden'],
+    correctAnswer: 1,
+  },
+  {
+    id: 79,
+    topic: 'React',
+    question:
+      'Theory:\nThe virtual DOM is a lightweight representation React uses to compute minimal UI updates.\n\nWhat is the main benefit?',
+    options: [
+      'Eliminates all network requests',
+      'Batches and optimizes DOM updates compared to naive full redraws',
+      'Runs only on the server, never in browser',
+      'Replaces HTML with PDF rendering',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 80,
+    topic: 'React',
+    question:
+      'What is the output of the following program?\n\nProgram:\nconst [n, setN] = React.useState(0);\nReact.useEffect(() => setN(c => c + 1), [n]);\n// Effect depends on n; runs after paint when n changes.',
+    options: [
+      'n stays 0',
+      'n becomes 1 once and stops',
+      'Risk of repeated updates / runaway re-renders if effect keeps changing n',
+      'useEffect never runs on state change',
+    ],
+    correctAnswer: 2,
+  },
+
+  // AWS (10)
+  {
+    id: 81,
+    topic: 'AWS',
+    question:
+      'Theory:\nAmazon S3 stores objects in buckets with high durability.\n\nWhich statement about S3 is most accurate?',
+    options: [
+      'S3 is block storage attached to one EC2 instance only',
+      'S3 is object storage; objects are identified by bucket and key',
+      'S3 tables support SQL joins like a relational DB',
+      'S3 objects must be smaller than 1 KB',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 82,
+    topic: 'AWS',
+    question:
+      'An app on EC2 must read files from a private S3 bucket without embedding long-lived access keys in code.\n\nWhat is the recommended approach?',
+    options: [
+      'Make the bucket public-read for simplicity',
+      'Attach an IAM role to the EC2 instance with least-privilege S3 permissions',
+      'Store root account keys in user-data script',
+      'Disable S3 encryption',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 83,
+    topic: 'AWS',
+    question:
+      'Theory:\nIAM policies define what actions are allowed on which resources.\n\nWhat does the IAM policy evaluation logic generally follow?',
+    options: [
+      'Explicit deny overrides allow; default is deny unless allowed',
+      'Allow and deny are OR-ed; any match grants access',
+      'Policies apply only to S3, not EC2',
+      'Root user cannot perform any API calls',
+    ],
+    correctAnswer: 0,
+  },
+  {
+    id: 84,
+    topic: 'AWS',
+    question:
+      'You need a managed relational database with automated backups and patching.\n\nWhich AWS service fits best?',
+    options: ['Amazon S3', 'Amazon RDS', 'Amazon CloudFront', 'AWS Lambda'],
+    correctAnswer: 1,
+  },
+  {
+    id: 85,
+    topic: 'AWS',
+    question:
+      'Theory:\nA VPC spans an AWS Region; subnets live in one Availability Zone.\n\nWhy place app servers in private subnets and load balancers in public subnets?',
+    options: [
+      'Private subnets have faster internet always',
+      'Expose only the LB to the internet; keep backends off direct public routes',
+      'Public subnets cannot route to the internet',
+      'EC2 in public subnets cannot use IAM roles',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 86,
+    topic: 'AWS',
+    question:
+      'Short HTTP APIs with unpredictable traffic; minimal server management.\n\nWhich service is the best fit?',
+    options: ['Amazon EC2 Auto Scaling group only', 'AWS Lambda behind API Gateway', 'Manual FTP on EBS', 'Amazon Glacier for each request'],
+    correctAnswer: 1,
+  },
+  {
+    id: 87,
+    topic: 'AWS',
+    question:
+      'Theory:\nAmazon CloudWatch collects metrics, logs, and alarms.\n\nWhat is a typical use case?',
+    options: [
+      'Compile Java source in the browser',
+      'Alert when EC2 CPU exceeds a threshold for several minutes',
+      'Replace Route 53 DNS records automatically',
+      'Store React component source trees',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 88,
+    topic: 'AWS',
+    question:
+      'Traffic spikes on a stateless web tier.\nYou want to add instances when load is high and remove when low.\n\nWhich pair works together?',
+    options: [
+      'S3 Lifecycle rules + IAM user',
+      'EC2 Auto Scaling + CloudWatch alarms (or target tracking)',
+      'RDS snapshot + Glacier vault',
+      'VPC peering + NAT gateway only',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 89,
+    topic: 'AWS',
+    question:
+      'Theory:\nRoute 53 is AWS DNS; alias records can point to CloudFront or ELB.\n\nWhat does a DNS A/AAAA alias record do for a web app?',
+    options: [
+      'Encrypts TLS certificates inside the browser',
+      'Maps a domain name to an AWS endpoint (e.g. load balancer or CDN)',
+      'Replaces the need for HTTPS certificates',
+      'Stores session data in cookies automatically',
+    ],
+    correctAnswer: 1,
+  },
+  {
+    id: 90,
+    topic: 'AWS',
+    question:
+      'A bucket must block public access; only specific IAM users in your account may read objects.\n\nWhich controls enforce this?',
+    options: [
+      'S3 Block Public Access settings plus IAM/bucket policies (no public ACL)',
+      'Make bucket website hosting public-read',
+      'Use only Glacier storage class',
+      'Disable versioning',
+    ],
+    correctAnswer: 0,
+  },
 ];
 
 function shuffleArray(items) {
@@ -529,7 +867,7 @@ function shuffleQuestionOptions(question) {
   return { ...question, options, correctAnswer };
 }
 
-/** Balanced pick per topic (7–8 each → 45 for six topics), then shuffle; options reshuffled per question. */
+/** Pick minimum Java/React/AWS coverage, fill to 45 from the rest, shuffle; options reshuffled per question. */
 export function getRecruitmentExamQuestions() {
   if (recruitmentQuestions.length <= TOTAL_QUESTIONS) {
     return recruitmentQuestions.map(shuffleQuestionOptions);
@@ -541,17 +879,33 @@ export function getRecruitmentExamQuestions() {
     byTopic.get(q.topic).push(q);
   }
 
-  const topics = shuffleArray([...byTopic.keys()]);
-  const basePerTopic = Math.floor(TOTAL_QUESTIONS / topics.length);
-  let remainder = TOTAL_QUESTIONS - basePerTopic * topics.length;
-
   const pool = [];
-  for (const topic of topics) {
-    const pickCount = basePerTopic + (remainder > 0 ? 1 : 0);
-    if (remainder > 0) remainder -= 1;
-    const topicPool = byTopic.get(topic) ?? [];
-    const n = Math.min(pickCount, topicPool.length);
-    pool.push(...shuffleArray(topicPool).slice(0, n));
+  const usedIds = new Set();
+
+  for (const [topic, minCount] of Object.entries(EXAM_TOPIC_MINIMUMS)) {
+    const topicPool = shuffleArray(byTopic.get(topic) ?? []);
+    const n = Math.min(minCount, topicPool.length);
+    for (const q of topicPool.slice(0, n)) {
+      pool.push(q);
+      usedIds.add(q.id);
+    }
+  }
+
+  let remaining = TOTAL_QUESTIONS - pool.length;
+  if (remaining > 0) {
+    const restPool = shuffleArray(recruitmentQuestions.filter((q) => !usedIds.has(q.id)));
+    for (const q of restPool.slice(0, remaining)) {
+      pool.push(q);
+      usedIds.add(q.id);
+    }
+  }
+
+  if (pool.length < TOTAL_QUESTIONS) {
+    const extras = shuffleArray(recruitmentQuestions.filter((q) => !usedIds.has(q.id)));
+    for (const q of extras.slice(0, TOTAL_QUESTIONS - pool.length)) {
+      pool.push(q);
+      usedIds.add(q.id);
+    }
   }
 
   return shuffleArray(pool).map(shuffleQuestionOptions);

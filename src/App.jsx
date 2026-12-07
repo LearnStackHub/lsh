@@ -12,6 +12,7 @@ import Home from './pages/Home';
 import { initGA } from './config/analytics';
 import { usePageTracking } from './hooks/usePageTracking';
 import './App.css';
+import { RECRUITMENT_EXAM_PATH } from './recruitment/config';
 
 // Lazy load all routes except Home (critical above-the-fold)
 const Tutorial = lazy(() => import('./pages/Tutorial'));
@@ -148,8 +149,7 @@ function AppWithTracking() {
         path="/tutorial/java-:topicSlug"
         element={<LegacyCoreJavaRouteRedirect />}
       />
-      <Route path="/assessment" element={<RecruitmentExam />} />
-      <Route path="/recruitment-exam" element={<Navigate to="/assessment" replace />} />
+      <Route path={RECRUITMENT_EXAM_PATH} element={<RecruitmentExam />} />
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route

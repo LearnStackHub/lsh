@@ -18,6 +18,7 @@ import SEOHead from '../../components/SEOHead';
 import { useAuth } from '../../context/AuthContext';
 import {
   downloadPanPhoto,
+  allowRecruitmentEarlyRetake,
   fetchRecruitmentSubmission,
   fetchRecruitmentSubmissions,
   formatDuration,
@@ -284,6 +285,7 @@ function RecruitmentAdmin() {
   const [selectedId, setSelectedId] = useState('');
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [retakeSaving, setRetakeSaving] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -374,6 +376,25 @@ function RecruitmentAdmin() {
   const closeDetail = () => {
     setSelectedId('');
     setDetail(null);
+  };
+
+  const handleAllowEarlyRetake = async () => {
+    if (!detail?.id || detail.retakeAllowed) return;
+
+    setRetakeSaving(true);
+    setError('');
+
+    try {
+      const updated = await allowRecruitmentEarlyRetake(detail.id);
+      setDetail(updated);
+      setSubmissions((rows) =>
+        rows.map((row) => (row.id === updated.id ? { ...row, retakeAllowed: true } : row))
+      );
+    } catch (err) {
+      setError(err.message || 'Could not allow early retake.');
+    } finally {
+      setRetakeSaving(false);
+    }
   };
 
   const handleExport = () => {
@@ -756,6 +777,23 @@ function RecruitmentAdmin() {
                       <strong>Submitted</strong>
                       <p>{formatDate(detail.submittedAt)}</p>
                     </div>
+                  </div>
+                  <div className="recruitment-admin-retake-row">
+                    <p className="admin-table-sub">
+                      {detail.retakeAllowed
+                        ? `Early retake approved${detail.retakeAllowedAt ? ` on ${formatDate(detail.retakeAllowedAt)}` : ''}.`
+                        : 'Email and mobile stay unique. Candidate may retake after 3 months from this submission unless you approve earlier.'}
+                    </p>
+                    {!detail.retakeAllowed ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={retakeSaving}
+                        onClick={handleAllowEarlyRetake}
+                      >
+                        {retakeSaving ? 'Saving…' : 'Allow early retake'}
+                      </button>
+                    ) : null}
                   </div>
                 </div>
 

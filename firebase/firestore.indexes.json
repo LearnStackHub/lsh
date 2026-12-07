@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "recruitmentExams",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "candidate.email", "order": "ASCENDING" },
+        { "fieldPath": "submittedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "recruitmentExams",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "candidate.mobile", "order": "ASCENDING" },
+        { "fieldPath": "submittedAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

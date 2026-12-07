@@ -1,4 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
+import { ASSESSMENT_RETAKE_COOLDOWN_MS } from '../../src/recruitment/config.js';
 
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
@@ -10,6 +11,7 @@ function normalizeMobile(mobile) {
 
 export { normalizeEmail, normalizeMobile };
 
+/** Register pre-check: validates and normalizes email + mobile only (no name, PAN, etc.). */
 export function validateRegistrationContact(body) {
   if (!body || typeof body !== 'object') {
     return { ok: false, error: 'Invalid request body' };
@@ -28,54 +30,132 @@ export function validateRegistrationContact(body) {
   return { ok: true, email, mobile };
 }
 
-async function hasExistingSubmission(db, field, value) {
-  const path = field === 'email' ? 'candidate.email' : 'candidate.mobile';
-
-  try {
-    const snapshot = await db.collection('recruitmentExams').where(path, '==', value).limit(1).get();
-    return !snapshot.empty;
-  } catch (error) {
-    const code = String(error?.code || '');
-    if (code !== '9' && code !== 'failed-precondition') {
-      throw error;
-    }
-
-    const snapshot = await db.collection('recruitmentExams').limit(500).get();
-    return snapshot.docs.some((entry) => {
-      const candidate = entry.data().candidate || {};
-      if (field === 'email') {
-        return normalizeEmail(candidate.email) === value;
-      }
-      return normalizeMobile(candidate.mobile) === value;
-    });
+function getSubmissionTimeMs(data) {
+  const ts = data?.submittedAt || data?.createdAt;
+  if (ts?.toDate) {
+    return ts.toDate().getTime();
   }
+  if (ts instanceof Date) {
+    return ts.getTime();
+  }
+  return 0;
 }
 
-export async function findRecruitmentDuplicate(db, email, mobile) {
+function isEarlyRetakeApproved(data) {
+  return data?.retakeAllowed === true;
+}
+
+/** Fields only — never load pan photo / answers / proctoring logs for duplicate checks. */
+const RETAKE_LOOKUP_SELECT = ['submittedAt', 'createdAt', 'retakeAllowed', 'status'];
+
+function pickLatestContactDoc(docs) {
+  if (!docs.length) return null;
+  const latest = docs.reduce((best, entry) => {
+    if (!best) return entry;
+    return getSubmissionTimeMs(entry.data()) > getSubmissionTimeMs(best.data()) ? entry : best;
+  }, null);
+  return latest ? { id: latest.id, data: latest.data() } : null;
+}
+
+function isMissingFirestoreIndex(error) {
+  const code = String(error?.code || '');
+  return code === '9' || code === 'failed-precondition';
+}
+
+async function findLatestByContact(db, field, value) {
+  const path = field === 'email' ? 'candidate.email' : 'candidate.mobile';
+  const collection = db.collection('recruitmentExams');
+
+  const runLookup = async (query) => {
+    const snapshot = await query.select(...RETAKE_LOOKUP_SELECT).get();
+    return pickLatestContactDoc(snapshot.docs);
+  };
+
+  try {
+    const latest = await runLookup(
+      collection.where(path, '==', value).orderBy('submittedAt', 'desc').limit(1)
+    );
+    if (latest) return latest;
+    return null;
+  } catch (error) {
+    if (!isMissingFirestoreIndex(error)) {
+      throw error;
+    }
+  }
+
+  return runLookup(collection.where(path, '==', value).limit(12));
+}
+
+async function checkContactRetakeEligibility(db, field, value, label) {
+  const latest = await findLatestByContact(db, field, value);
+  if (!latest) {
+    return null;
+  }
+
+  if (isEarlyRetakeApproved(latest.data)) {
+    return null;
+  }
+
+  if (latest.data.status === 'registered') {
+    return null;
+  }
+
+  const submittedMs = getSubmissionTimeMs(latest.data);
+  if (!submittedMs) {
+    return {
+      field,
+      error: `This ${label} was already used for Assessment L1. Contact careers@learnstackhub.com if you need help.`,
+    };
+  }
+
+  const eligibleAtMs = submittedMs + ASSESSMENT_RETAKE_COOLDOWN_MS;
+  if (Date.now() >= eligibleAtMs) {
+    return null;
+  }
+
+  return {
+    field,
+    error: `This ${label} was already used for Assessment L1. You can try again after 3 months from your last attempt, unless LearnStackHub approves an earlier retake.`,
+    eligibleAt: new Date(eligibleAtMs).toISOString(),
+  };
+}
+
+/** Registration / submit: block only when email or mobile matches a recent attempt (3‑month rule + admin retake). */
+export async function findRegistrationDuplicate(db, email, mobile) {
   const normalizedEmail = normalizeEmail(email);
   const normalizedMobile = normalizeMobile(mobile);
 
-  const [emailTaken, mobileTaken] = await Promise.all([
-    hasExistingSubmission(db, 'email', normalizedEmail),
-    hasExistingSubmission(db, 'mobile', normalizedMobile),
+  const [emailBlock, mobileBlock] = await Promise.all([
+    checkContactRetakeEligibility(db, 'email', normalizedEmail, 'email'),
+    checkContactRetakeEligibility(db, 'mobile', normalizedMobile, 'mobile number'),
   ]);
 
-  if (emailTaken) {
-    return {
-      field: 'email',
-      error: 'This email is already registered for Assessment L1. Each candidate can register only once.',
-    };
+  return emailBlock || mobileBlock;
+}
+
+
+export async function setRecruitmentRetakeAllowed(db, submissionId, adminEmail) {
+  const id = String(submissionId || '').trim();
+  if (!id) {
+    throw new Error('Missing submission id');
   }
 
-  if (mobileTaken) {
-    return {
-      field: 'mobile',
-      error:
-        'This mobile number is already registered for Assessment L1. Each candidate can register only once.',
-    };
+  const ref = db.collection('recruitmentExams').doc(id);
+  const snapshot = await ref.get();
+  if (!snapshot.exists) {
+    return { ok: false, error: 'Submission not found' };
   }
 
-  return null;
+  await ref.set(
+    {
+      retakeAllowed: true,
+      retakeAllowedAt: FieldValue.serverTimestamp(),
+      retakeAllowedBy: String(adminEmail || '').slice(0, 120),
+    },
+    { merge: true }
+  );
+
+  return { ok: true };
 }
 
 function sanitizeProctoringErrors(items, maxItems = 60) {
@@ -121,7 +201,7 @@ function normalizeWebcamSecurity(webcam) {
   };
 }
 
-export function validateRecruitmentPayload(body) {
+function validateCandidateAndPan(body) {
   if (!body || typeof body !== 'object') {
     return { ok: false, error: 'Invalid request body' };
   }
@@ -156,23 +236,6 @@ export function validateRecruitmentPayload(body) {
     return { ok: false, error: 'Photo file is too large. Retake or upload a smaller image.' };
   }
 
-  const answers = body.answers && typeof body.answers === 'object' ? body.answers : {};
-  const questions = Array.isArray(body.questions) ? body.questions : [];
-
-  if (questions.length < 1) {
-    return { ok: false, error: 'Exam answers missing' };
-  }
-
-  let correct = 0;
-  questions.forEach((q, index) => {
-    if (Number(answers[index]) === Number(q.correctAnswer)) {
-      correct += 1;
-    }
-  });
-
-  const total = questions.length;
-  const percentage = total ? Math.round((correct / total) * 100) : 0;
-
   return {
     ok: true,
     data: {
@@ -187,8 +250,53 @@ export function validateRecruitmentPayload(body) {
         lshCertificateId: hasLshCertificate ? lshCertificateId : '',
       },
       panPhotoDataUrl,
+    },
+  };
+}
+
+/** Registration step — details + PAN photo (saved before the exam starts). */
+export function validateRegistrationPayload(body) {
+  return validateCandidateAndPan(body);
+}
+
+function scoreExamAnswers(answers, questions) {
+  let correct = 0;
+  questions.forEach((q, index) => {
+    if (Number(answers[index]) === Number(q.correctAnswer)) {
+      correct += 1;
+    }
+  });
+  const total = questions.length;
+  const percentage = total ? Math.round((correct / total) * 100) : 0;
+  return { correct, total, percentage };
+}
+
+/** Exam submit step — answers + proctoring only (PAN already stored at registration). */
+export function validateExamSubmitPayload(body) {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'Invalid request body' };
+  }
+
+  const registrationId = String(body.registrationId || '').trim();
+  if (!registrationId) {
+    return { ok: false, error: 'Registration session missing. Please register again from the start.' };
+  }
+
+  const answers = body.answers && typeof body.answers === 'object' ? body.answers : {};
+  const questions = Array.isArray(body.questions) ? body.questions : [];
+
+  if (questions.length < 1) {
+    return { ok: false, error: 'Exam answers missing' };
+  }
+
+  const score = scoreExamAnswers(answers, questions);
+
+  return {
+    ok: true,
+    data: {
+      registrationId,
       answers,
-      score: { correct, total, percentage },
+      score,
       security: {
         tabSwitchCount: Number(body.security?.tabSwitchCount || 0),
         securityWarnings: Number(body.security?.securityWarnings || 0),
@@ -199,6 +307,114 @@ export function validateRecruitmentPayload(body) {
       timeTakenSeconds: Number(body.timeTakenSeconds || 0),
     },
   };
+}
+
+/** @deprecated Single-shot submit; prefer register + exam complete. */
+export function validateRecruitmentPayload(body) {
+  const base = validateCandidateAndPan(body);
+  if (!base.ok) return base;
+
+  const answers = body.answers && typeof body.answers === 'object' ? body.answers : {};
+  const questions = Array.isArray(body.questions) ? body.questions : [];
+  if (questions.length < 1) {
+    return { ok: false, error: 'Exam answers missing' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...base.data,
+      answers,
+      score: scoreExamAnswers(answers, questions),
+      security: {
+        tabSwitchCount: Number(body.security?.tabSwitchCount || 0),
+        securityWarnings: Number(body.security?.securityWarnings || 0),
+        autoSubmitted: Boolean(body.security?.autoSubmitted),
+        reason: String(body.security?.reason || ''),
+        webcam: normalizeWebcamSecurity(body.security?.webcam),
+      },
+      timeTakenSeconds: Number(body.timeTakenSeconds || 0),
+    },
+  };
+}
+
+async function findOpenRegistrationSession(db, email, mobile) {
+  const [byEmail, byMobile] = await Promise.all([
+    findLatestByContact(db, 'email', email),
+    findLatestByContact(db, 'mobile', mobile),
+  ]);
+
+  const candidates = [byEmail, byMobile].filter(Boolean);
+  for (const entry of candidates) {
+    if (entry.data?.status === 'registered') {
+      return entry;
+    }
+  }
+  return null;
+}
+
+export async function saveRecruitmentRegistration(db, payload) {
+  const email = payload.candidate.email;
+  const mobile = payload.candidate.mobile;
+  const open = await findOpenRegistrationSession(db, email, mobile);
+  const now = FieldValue.serverTimestamp();
+
+  if (open) {
+    await db
+      .collection('recruitmentExams')
+      .doc(open.id)
+      .set(
+        {
+          candidate: payload.candidate,
+          panPhotoDataUrl: payload.panPhotoDataUrl,
+          status: 'registered',
+          registeredAt: now,
+        },
+        { merge: true }
+      );
+    return { id: open.id };
+  }
+
+  const ref = db.collection('recruitmentExams').doc();
+  await ref.set({
+    candidate: payload.candidate,
+    panPhotoDataUrl: payload.panPhotoDataUrl,
+    status: 'registered',
+    createdAt: now,
+    registeredAt: now,
+  });
+
+  return { id: ref.id };
+}
+
+export async function completeRecruitmentExam(db, examPayload) {
+  const registrationId = examPayload.registrationId;
+  const ref = db.collection('recruitmentExams').doc(registrationId);
+  const snapshot = await ref.get();
+
+  if (!snapshot.exists) {
+    return { ok: false, status: 404, error: 'Registration not found. Please register again.' };
+  }
+
+  const existing = snapshot.data() || {};
+  if (existing.status === 'submitted') {
+    return { ok: false, status: 409, error: 'This exam was already submitted.' };
+  }
+
+  const now = FieldValue.serverTimestamp();
+  await ref.set(
+    {
+      answers: examPayload.answers,
+      score: examPayload.score,
+      security: examPayload.security,
+      timeTakenSeconds: examPayload.timeTakenSeconds,
+      status: 'submitted',
+      submittedAt: now,
+    },
+    { merge: true }
+  );
+
+  return { ok: true, id: registrationId };
 }
 
 export async function saveRecruitmentExam(db, payload) {
@@ -263,6 +479,9 @@ export function mapSubmissionSummary(id, data) {
     status: data.status || 'submitted',
     submittedAt: toIsoString(data.submittedAt) || toIsoString(data.createdAt),
     hasPanPhoto: Boolean(data.panPhotoDataUrl),
+    retakeAllowed: Boolean(data.retakeAllowed),
+    retakeAllowedAt: toIsoString(data.retakeAllowedAt),
+    retakeAllowedBy: data.retakeAllowedBy || '',
   };
 }
 
@@ -294,7 +513,9 @@ export async function countRecruitmentExams(db) {
 
 export async function listRecruitmentExams(db, limit = RECRUITMENT_ADMIN_LIST_LIMIT) {
   const mapDocs = (snapshot) =>
-    snapshot.docs.map((entry) => mapSubmissionSummary(entry.id, entry.data()));
+    snapshot.docs
+      .map((entry) => mapSubmissionSummary(entry.id, entry.data()))
+      .filter((row) => row.status === 'submitted');
 
   try {
     const snapshot = await db

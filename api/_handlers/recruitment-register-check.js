@@ -1,5 +1,5 @@
 export const config = {
-  maxDuration: 15,
+  maxDuration: 30,
 };
 
 export default async function handler(req, res) {
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     const { getFirebaseAdminApp } = await import('../_lib/firebaseAdmin.js');
     const { getFirestore } = await import('firebase-admin/firestore');
     const { parseJsonBody } = await import('../_lib/razorpay.js');
-    const { findRecruitmentDuplicate, validateRegistrationContact } = await import(
+    const { findRegistrationDuplicate, validateRegistrationContact } = await import(
       '../_lib/recruitmentExams.js'
     );
 
@@ -33,16 +33,28 @@ export default async function handler(req, res) {
     }
 
     const body = parseJsonBody(req);
-    const validation = validateRegistrationContact(body);
+    if (body == null) {
+      res.status(400).json({ error: 'Invalid request body' });
+      return;
+    }
+
+    const validation = validateRegistrationContact({
+      email: body?.email,
+      mobile: body?.mobile,
+    });
     if (!validation.ok) {
       res.status(400).json({ error: validation.error });
       return;
     }
 
     const db = getFirestore(app);
-    const duplicate = await findRecruitmentDuplicate(db, validation.email, validation.mobile);
+    const duplicate = await findRegistrationDuplicate(db, validation.email, validation.mobile);
     if (duplicate) {
-      res.status(409).json({ error: duplicate.error, field: duplicate.field });
+      res.status(409).json({
+        error: duplicate.error,
+        field: duplicate.field,
+        eligibleAt: duplicate.eligibleAt || undefined,
+      });
       return;
     }
 

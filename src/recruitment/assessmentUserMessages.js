@@ -19,6 +19,10 @@ function isAllowedAssessmentMessage(message) {
 
   if (text.startsWith('Assessment L1 registrations')) return true;
   if (text.includes('already registered for Assessment L1')) return true;
+  if (text.includes('already used for Assessment L1')) return true;
+  if (text.includes('You can try again after 3 months')) return true;
+  if (text.startsWith('We could not save your registration')) return true;
+  if (text.startsWith('Registration session missing')) return true;
   if (/^Enter (a valid|your)/i.test(text)) return true;
   if (/^Select /i.test(text)) return true;
   if (/^Capture /i.test(text)) return true;
