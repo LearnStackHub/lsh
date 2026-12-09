@@ -129,15 +129,7 @@ const ExamRunner = forwardRef(function ExamRunner(
                 {questionNumber}
               </div>
               <div className="rex-sheet-meta">
-                <p className="rex-sheet-label">
-                  {question.topic ? (
-                    <>
-                      Section: <span className="rex-sheet-topic">{question.topic}</span>
-                    </>
-                  ) : (
-                    'Section'
-                  )}
-                </p>
+                <p className="rex-sheet-label">Assessment question</p>
                 <p className="rex-sheet-sub">
                   Question {currentIndex + 1} of {questions.length} · {answeredCount} answered ·{' '}
                   {securityWarnings}/3 warnings
