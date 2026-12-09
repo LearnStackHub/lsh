@@ -16,6 +16,14 @@ export function getAssessmentClosedMessage() {
 }
 
 export const EXAM_TIME_LIMIT = 45 * 60; // 45 minutes
+
+/** Extra time after the 45-minute exam to POST answers (clock/network), per registered session. */
+export const EXAM_SUBMIT_GRACE_SEC = 30 * 60;
+
+/** Latest submit = registeredAt + exam limit + grace (not the registration close time). */
+export function getExamSubmitDeadlineMs(registeredAtMs) {
+  return registeredAtMs + EXAM_TIME_LIMIT * 1000 + EXAM_SUBMIT_GRACE_SEC * 1000;
+}
 export const TOTAL_QUESTIONS = 45;
 export const SECURITY_WARNINGS_LIMIT = 3;
 export const MAX_PAN_PHOTO_BYTES = 900_000;

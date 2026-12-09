@@ -89,6 +89,7 @@ export default function RecruitmentExam() {
 
   const handleAutoSubmit = useCallback(
     (reason) => {
+      lastSubmitReasonRef.current = reason;
       finalizeExam(reason);
     },
     [finalizeExam]
@@ -160,7 +161,13 @@ export default function RecruitmentExam() {
   const handleConfirmSubmit = () => {
     setShowSubmitConfirm(false);
     security.exitFullscreen();
+    lastSubmitReasonRef.current = '';
     finalizeExam('');
+  };
+
+  const handleRetrySubmit = () => {
+    submittedRef.current = false;
+    finalizeExam(lastSubmitReasonRef.current);
   };
 
   useEffect(() => {
@@ -251,7 +258,11 @@ export default function RecruitmentExam() {
               )}
 
               {stage === 'complete' && (
-                <CompletionScreen submitting={submitting} error={submitError} />
+                <CompletionScreen
+                  submitting={submitting}
+                  error={submitError}
+                  onRetrySubmit={submitError ? handleRetrySubmit : undefined}
+                />
               )}
             </div>
           </div>

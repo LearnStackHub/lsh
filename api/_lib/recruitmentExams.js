@@ -387,6 +387,17 @@ export async function saveRecruitmentRegistration(db, payload) {
   return { id: ref.id };
 }
 
+function registrationStartedAtMs(data) {
+  const ts = data.registeredAt || data.createdAt;
+  if (ts && typeof ts.toDate === 'function') {
+    return ts.toDate().getTime();
+  }
+  if (ts && typeof ts._seconds === 'number') {
+    return ts._seconds * 1000;
+  }
+  return null;
+}
+
 export async function completeRecruitmentExam(db, examPayload) {
   const registrationId = examPayload.registrationId;
   const ref = db.collection('recruitmentExams').doc(registrationId);
@@ -399,6 +410,21 @@ export async function completeRecruitmentExam(db, examPayload) {
   const existing = snapshot.data() || {};
   if (existing.status === 'submitted') {
     return { ok: false, status: 409, error: 'This exam was already submitted.' };
+  }
+
+  if (existing.status && existing.status !== 'registered') {
+    return { ok: false, status: 400, error: 'This registration cannot accept an exam submission.' };
+  }
+
+  const { getExamSubmitDeadlineMs } = await import('../../src/recruitment/config.js');
+  const startedMs = registrationStartedAtMs(existing);
+  if (startedMs != null && Date.now() > getExamSubmitDeadlineMs(startedMs)) {
+    return {
+      ok: false,
+      status: 403,
+      error:
+        'The submission window for this exam session has expired. If you saw a submission error earlier, contact support with your registered email.',
+    };
   }
 
   const now = FieldValue.serverTimestamp();
