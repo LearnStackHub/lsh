@@ -53,13 +53,15 @@ const EMPTY_FILTERS = {
   dateTo: '',
 };
 
-const PAGE_SIZE_OPTIONS = [25, 50, 100];
+/** pageSize 0 = show all filtered rows on one page */
+const PAGE_SIZE_OPTIONS = [25, 50, 100, 250, 500, 0];
 
 function SubmissionPagination({ page, pageSize, totalItems, onPageChange, onPageSizeChange }) {
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const rowsPerPage = pageSize <= 0 ? Math.max(totalItems, 1) : pageSize;
+  const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
   const safePage = Math.min(Math.max(1, page), totalPages);
-  const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const end = Math.min(safePage * pageSize, totalItems);
+  const start = totalItems === 0 ? 0 : (safePage - 1) * rowsPerPage + 1;
+  const end = Math.min(safePage * rowsPerPage, totalItems);
 
   const pageNumbers = [];
   const windowRadius = 2;
@@ -93,7 +95,7 @@ function SubmissionPagination({ page, pageSize, totalItems, onPageChange, onPage
           >
             {PAGE_SIZE_OPTIONS.map((size) => (
               <option key={size} value={size}>
-                {size}
+                {size === 0 ? 'All' : size}
               </option>
             ))}
           </select>
@@ -288,7 +290,7 @@ function RecruitmentAdmin() {
   const [retakeSaving, setRetakeSaving] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [pageSize, setPageSize] = useState(0);
 
   const loadSubmissions = async () => {
     if (!user) return;
@@ -333,13 +335,14 @@ function RecruitmentAdmin() {
     [submissions, filters]
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredSubmissions.length / pageSize));
+  const rowsPerPage = pageSize === 0 ? Math.max(filteredSubmissions.length, 1) : pageSize;
+  const totalPages = Math.max(1, Math.ceil(filteredSubmissions.length / rowsPerPage));
   const safePage = Math.min(Math.max(1, page), totalPages);
 
   const paginatedSubmissions = useMemo(() => {
-    const start = (safePage - 1) * pageSize;
-    return filteredSubmissions.slice(start, start + pageSize);
-  }, [filteredSubmissions, safePage, pageSize]);
+    const start = (safePage - 1) * rowsPerPage;
+    return filteredSubmissions.slice(start, start + rowsPerPage);
+  }, [filteredSubmissions, safePage, rowsPerPage]);
 
   useEffect(() => {
     setPage(1);
@@ -411,11 +414,16 @@ function RecruitmentAdmin() {
     });
   };
 
+  const scoredSubmissions = useMemo(
+    () => filteredSubmissions.filter((row) => row.status === 'submitted'),
+    [filteredSubmissions]
+  );
+
   const averageScore =
-    filteredSubmissions.length > 0
+    scoredSubmissions.length > 0
       ? Math.round(
-          filteredSubmissions.reduce((sum, row) => sum + Number(row.scorePercentage || 0), 0) /
-            filteredSubmissions.length
+          scoredSubmissions.reduce((sum, row) => sum + Number(row.scorePercentage || 0), 0) /
+            scoredSubmissions.length
         )
       : 0;
 
@@ -475,8 +483,8 @@ function RecruitmentAdmin() {
                 {filtersActive
                   ? `Filtered (${filteredSubmissions.length} of ${submissions.length} loaded)`
                   : listTruncated
-                    ? `Total in database (${submissions.length} most recent loaded)`
-                    : 'Total submissions'}
+                    ? `Loaded (${totalCount} in database, cap ${listLimit ?? '—'})`
+                    : 'Records loaded (submitted + registered)'}
               </span>
             </div>
           </div>
@@ -497,11 +505,7 @@ function RecruitmentAdmin() {
             </h2>
             <p className="recruitment-admin-filters-count">
               {filteredSubmissions.length} match filters · {submissions.length} loaded
-              {totalCount > submissions.length
-                ? ` · ${totalCount} total in database`
-                : totalCount > 0 && totalCount !== submissions.length
-                  ? ` · ${totalCount} total`
-                  : ''}
+              {listTruncated ? ` · ${totalCount} in database (partial load)` : ''}
             </p>
           </div>
 
@@ -612,9 +616,8 @@ function RecruitmentAdmin() {
         {error && <div className="form-error admin-error">{error}</div>}
         {listTruncated && !loading && (
           <div className="recruitment-admin-truncate-notice" role="status">
-            {totalCount - submissions.length} older submission
-            {totalCount - submissions.length === 1 ? '' : 's'} not shown. Displaying the most recent{' '}
-            {submissions.length} of {totalCount} total (limit {listLimit ?? submissions.length}).
+            Showing the newest {submissions.length} records. {totalCount} total in Firestore — raise
+            admin list limit ({listLimit ?? submissions.length}) to load more.
           </div>
         )}
 
@@ -625,6 +628,7 @@ function RecruitmentAdmin() {
                 <th>Candidate</th>
                 <th>Contact</th>
                 <th>Experience</th>
+                <th>Status</th>
                 <th>Score</th>
                 <th>Submission</th>
                 <th>Govt institute</th>
@@ -636,13 +640,13 @@ function RecruitmentAdmin() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="admin-table-empty">
+                  <td colSpan={10} className="admin-table-empty">
                     Loading submissions…
                   </td>
                 </tr>
               ) : filteredSubmissions.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="admin-table-empty">
+                  <td colSpan={10} className="admin-table-empty">
                     {submissions.length === 0
                       ? 'No Assessment L1 submissions yet.'
                       : 'No submissions match the current filters.'}
@@ -663,10 +667,25 @@ function RecruitmentAdmin() {
                     </td>
                     <td>{formatExperience(row.experience)}</td>
                     <td>
-                      <span className={`admin-score-pill ${scoreClass(row.scorePercentage)}`}>
-                        {row.scoreCorrect}/{row.scoreTotal} ({row.scorePercentage}%)
+                      <span
+                        className={`admin-badge ${
+                          row.status === 'submitted' ? 'admin-badge-manual' : 'admin-badge-auto'
+                        }`}
+                      >
+                        {row.status === 'submitted' ? 'Submitted' : 'Registered only'}
                       </span>
-                      <div className="admin-table-sub">{formatDuration(row.timeTakenSeconds)}</div>
+                    </td>
+                    <td>
+                      {row.status === 'submitted' ? (
+                        <>
+                          <span className={`admin-score-pill ${scoreClass(row.scorePercentage)}`}>
+                            {row.scoreCorrect}/{row.scoreTotal} ({row.scorePercentage}%)
+                          </span>
+                          <div className="admin-table-sub">{formatDuration(row.timeTakenSeconds)}</div>
+                        </>
+                      ) : (
+                        <span className="admin-table-sub">—</span>
+                      )}
                     </td>
                     <td>
                       <span

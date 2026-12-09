@@ -476,8 +476,11 @@ export function mapSubmissionSummary(id, data) {
     webcamMobileErrorLogCount: Array.isArray(data.security?.webcam?.mobileErrors)
       ? data.security.webcam.mobileErrors.length
       : 0,
-    status: data.status || 'submitted',
-    submittedAt: toIsoString(data.submittedAt) || toIsoString(data.createdAt),
+    status: data.status || (data.submittedAt ? 'submitted' : 'registered'),
+    submittedAt:
+      toIsoString(data.submittedAt) ||
+      toIsoString(data.registeredAt) ||
+      toIsoString(data.createdAt),
     hasPanPhoto: Boolean(data.panPhotoDataUrl),
     retakeAllowed: Boolean(data.retakeAllowed),
     retakeAllowedAt: toIsoString(data.retakeAllowedAt),
@@ -513,31 +516,18 @@ export async function countRecruitmentExams(db) {
 
 export async function listRecruitmentExams(db, limit = RECRUITMENT_ADMIN_LIST_LIMIT) {
   const mapDocs = (snapshot) =>
-    snapshot.docs
-      .map((entry) => mapSubmissionSummary(entry.id, entry.data()))
-      .filter((row) => row.status === 'submitted');
+    snapshot.docs.map((entry) => mapSubmissionSummary(entry.id, entry.data()));
 
-  try {
-    const snapshot = await db
-      .collection('recruitmentExams')
-      .orderBy('submittedAt', 'desc')
-      .limit(limit)
-      .get();
-
-    return mapDocs(snapshot);
-  } catch (error) {
-    const code = String(error?.code || '');
-    if (code !== '9' && code !== 'failed-precondition') {
-      throw error;
-    }
-
-    const snapshot = await db.collection('recruitmentExams').limit(limit).get();
-    return mapDocs(snapshot).sort((a, b) => {
+  const sortNewestFirst = (rows) =>
+    rows.sort((a, b) => {
       const aTime = a.submittedAt ? Date.parse(a.submittedAt) : 0;
       const bTime = b.submittedAt ? Date.parse(b.submittedAt) : 0;
       return bTime - aTime;
     });
-  }
+
+  // Full collection read (up to limit) so registered-only rows without submittedAt are included.
+  const snapshot = await db.collection('recruitmentExams').limit(limit).get();
+  return sortNewestFirst(mapDocs(snapshot));
 }
 
 export async function listRecruitmentExamsForAdmin(db, limit = RECRUITMENT_ADMIN_LIST_LIMIT) {
@@ -547,11 +537,15 @@ export async function listRecruitmentExamsForAdmin(db, limit = RECRUITMENT_ADMIN
   ]);
 
   const total = totalCount ?? submissions.length;
+  const submittedCount = submissions.filter((row) => row.status === 'submitted').length;
+  const registeredCount = submissions.length - submittedCount;
   return {
     submissions,
     totalCount: total,
+    submittedCount,
+    registeredCount,
     limit,
-    truncated: total > submissions.length,
+    truncated: total > limit,
   };
 }
 
