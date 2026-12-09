@@ -23,6 +23,7 @@ export function downloadRecruitmentExcel(rows, { formatExperience, formatDate, f
     { label: 'Email', get: (r) => r.email },
     { label: 'Mobile', get: (r) => r.mobile },
     { label: 'Experience', get: (r) => formatExperience(r.experience) },
+    { label: 'Status', get: (r) => (r.status === 'submitted' ? 'Submitted' : 'Registered only') },
     { label: 'Score', get: (r) => `${r.scoreCorrect}/${r.scoreTotal}` },
     { label: 'Score %', get: (r) => r.scorePercentage },
     { label: 'Time taken', get: (r) => formatDuration(r.timeTakenSeconds) },
