@@ -179,6 +179,7 @@ import hibernateArchitecture from './hibernate/HibernateArchitecture';
 import hibernateConfiguration from './hibernate/HibernateConfiguration';
 import hibernateSession from './hibernate/HibernateSession';
 import hibernateMapping from './hibernate/HibernateMapping';
+import hibernateModernFeatures from './hibernate/HibernateModernFeatures';
 import hibernateHQL from './hibernate/HibernateHQL';
 import hibernateLocking from './hibernate/HibernateLocking';
 import hibernateCaching from './hibernate/HibernateCaching';
@@ -247,6 +248,7 @@ import advancedApiConcepts from './http/AdvancedApiConcepts';
 // Spring Boot
 import {
   springBootIntroduction,
+  springBootModernStack,
   springBootProjectSetup,
   springBootConfiguration,
   springBootRestAPI,
@@ -266,15 +268,18 @@ import {
 // Spring AI
 import {
   springAiIntroduction,
+  springAiModernStack,
   springAiOpenAiIntegration,
   springAiPromptEngineering,
   springAiChatModels,
+  springAiOllama,
   springAiImageModels,
   springAiEmbeddings,
   springAiVectorDatabases,
   springAiRag,
   springAiMemory,
   springAiFunctionCalling,
+  springAiStructuredOutput,
   springAiAgents,
   springAiMcp,
   springAiMultiAgent,
@@ -298,6 +303,7 @@ import {
 
 // Spring Cloud
 import {
+  springCloudModernStack,
   springCloudMicroservicesProject,
   springCloudConfigServer,
   springCloudEureka,
@@ -842,7 +848,8 @@ export const courseStructure = {
         topics: [
           hibernateIntroduction,
           hibernateArchitecture,
-          hibernateConfiguration
+          hibernateConfiguration,
+          hibernateModernFeatures
         ]
       },
       core: {
@@ -1028,6 +1035,7 @@ export const courseStructure = {
         title: "Spring Boot Basics",
         topics: [
           springBootIntroduction,
+          springBootModernStack,
           springBootProjectSetup,
           springBootConfiguration
         ]
@@ -1130,7 +1138,8 @@ export const courseStructure = {
       foundations: {
         title: "Foundations",
         topics: [
-          springAiIntroduction
+          springAiIntroduction,
+          springAiModernStack
         ]
       },
       openai: {
@@ -1149,6 +1158,7 @@ export const courseStructure = {
         title: "Models",
         topics: [
           springAiChatModels,
+          springAiOllama,
           springAiImageModels
         ]
       },
@@ -1165,6 +1175,7 @@ export const courseStructure = {
         topics: [
           springAiMemory,
           springAiFunctionCalling,
+          springAiStructuredOutput,
           springAiAgents,
           springAiMcp,
           springAiMultiAgent
@@ -1188,6 +1199,7 @@ export const courseStructure = {
       gettingstarted: {
         title: "Getting Started",
         topics: [
+          springCloudModernStack,
           springCloudMicroservicesProject
         ]
       },

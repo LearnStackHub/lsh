@@ -7,6 +7,8 @@ const springBootInterviewQuestions = {
 
 I've compiled the most important Spring Boot interview questions that interviewers actually ask. These are organized by difficulty level, and I'll explain not just the answers, but also how interviewers think when asking these questions.
 
+Answers assume **Spring Boot 3.x**, **Java 17+**, **Jakarta**, and **Spring Security 6** unless a question is explicitly about legacy Boot 2. [Modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## How Interviewers Think

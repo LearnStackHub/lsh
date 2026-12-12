@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LearnStackHub LinkedIn Promo Export</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      color: #ccc;
+    }
+    section { width: min(1200px, 100%); }
+    h2 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; }
+    img {
+      max-width: 100%;
+      height: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      border-radius: 8px;
+    }
+    p { line-height: 1.5; text-align: center; max-width: 640px; }
+    code { background: #222; padding: 2px 6px; border-radius: 4px; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <p>Right-click an image → <strong>Save image as…</strong> for LinkedIn. Regenerate: <code>node embed-logo.mjs</code> in this folder.</p>
+
+  <section>
+    <h2>16:9 — link posts &amp; banner (1920×1080)</h2>
+    <img src="./learnstackhub-premium-linkedin-16x9.png" width="1920" height="1080" alt="LearnStackHub 16x9 promo" />
+    <p><a href="./learnstackhub-premium-linkedin-16x9.png" download>Download 16:9 PNG</a></p>
+  </section>
+
+  <section>
+    <h2>1:1 — square feed (1080×1080)</h2>
+    <img src="./learnstackhub-premium-linkedin.png" width="1080" height="1080" alt="LearnStackHub square promo" />
+    <p><a href="./learnstackhub-premium-linkedin.png" download>Download 1:1 PNG</a></p>
+  </section>
+</body>
+</html>

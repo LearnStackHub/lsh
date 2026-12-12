@@ -7,6 +7,8 @@ const springDataIntroduction = {
 
 If you've worked with JDBC or Hibernate, you know how much code you need to write just to save or retrieve data. Spring Data changes that. It dramatically reduces the amount of boilerplate code you need to write for database operations.
 
+**2026 note:** Prefer **Spring Boot 3** + \`spring-boot-starter-data-jpa\` with **Jakarta Persistence** and **Hibernate 6**. Stack summary: [Spring Boot modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## What is Spring Data?
@@ -344,30 +346,22 @@ Much simpler than writing SQL!
 
 ### Maven Dependencies
 
+**Recommended (2026):** use Spring Boot 3 — versions are managed by the BOM:
+
 \`\`\`xml
-<dependencies>
-    <!-- Spring Data JPA -->
-    <dependency>
-        <groupId>org.springframework.data</groupId>
-        <artifactId>spring-data-jpa</artifactId>
-        <version>2.7.0</version>
-    </dependency>
-    
-    <!-- Hibernate (JPA Implementation) -->
-    <dependency>
-        <groupId>org.hibernate.orm</groupId>
-        <artifactId>hibernate-core</artifactId>
-        <version>5.6.10</version>
-    </dependency>
-    
-    <!-- MySQL Driver -->
-    <dependency>
-        <groupId>mysql</groupId>
-        <artifactId>mysql-connector-java</artifactId>
-        <version>8.0.33</version>
-    </dependency>
-</dependencies>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+</dependency>
 \`\`\`
+
+Use \`jakarta.persistence\` on entities and **Hibernate 6** under the hood. Setup: [Spring Boot JPA](/springboot/spring-boot-jpa) and [Spring Boot modern stack](/springboot/spring-boot-modern-stack).
+
+*Manual* Spring Data JPA without Boot is uncommon on new projects; prefer Boot 3 starters over pinning old \`spring-data-jpa\` 2.x / Hibernate 5 pairs.
 
 ### Configuration
 

@@ -17,6 +17,8 @@ We will build:
 
 This project is different from the basic [Microservices Realtime Project](/microservices/realtime-project). There, services used hardcoded URLs like \`http://localhost:8081\`. Here, Spring Cloud uses Eureka and load-balanced service names like \`http://user-service\`.
 
+**Versions in this project:** **Spring Boot 3.5.x**, **Spring Cloud 2025.0.0**, **Gateway server WebFlux** starter. Read [Spring Cloud modern stack](/tutorial/spring-cloud-modern-stack) first.
+
 ---
 
 ## What Problem Spring Cloud Solves
@@ -109,7 +111,7 @@ Create folder: \`spring-cloud-realtime-project\`
     </parent>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>21</java.version>
         <spring-cloud.version>2025.0.0</spring-cloud.version>
     </properties>
 

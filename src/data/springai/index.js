@@ -1,8 +1,11 @@
 // Spring AI — one file per module (see jdbc/ or kafka/ for same pattern)
 import springAiIntroduction from './SpringAiIntroduction.js';
+import springAiModernStack from './SpringAiModernStack.js';
 import springAiOpenAiIntegration from './SpringAiOpenAiIntegration.js';
 import springAiPromptEngineering from './SpringAiPromptEngineering.js';
 import springAiChatModels from './SpringAiChatModels.js';
+import springAiOllama from './SpringAiOllama.js';
+import springAiStructuredOutput from './SpringAiStructuredOutput.js';
 import springAiImageModels from './SpringAiImageModels.js';
 import springAiEmbeddings from './SpringAiEmbeddings.js';
 import springAiVectorDatabases from './SpringAiVectorDatabases.js';
@@ -18,15 +21,18 @@ import springAiRealTimeProjects from './SpringAiRealTimeProjects.js';
 
 export {
   springAiIntroduction,
+  springAiModernStack,
   springAiOpenAiIntegration,
   springAiPromptEngineering,
   springAiChatModels,
+  springAiOllama,
   springAiImageModels,
   springAiEmbeddings,
   springAiVectorDatabases,
   springAiRag,
   springAiMemory,
   springAiFunctionCalling,
+  springAiStructuredOutput,
   springAiAgents,
   springAiMcp,
   springAiMultiAgent,
@@ -37,15 +43,18 @@ export {
 
 export default {
   springAiIntroduction,
+  springAiModernStack,
   springAiOpenAiIntegration,
   springAiPromptEngineering,
   springAiChatModels,
+  springAiOllama,
   springAiImageModels,
   springAiEmbeddings,
   springAiVectorDatabases,
   springAiRag,
   springAiMemory,
   springAiFunctionCalling,
+  springAiStructuredOutput,
   springAiAgents,
   springAiMcp,
   springAiMultiAgent,

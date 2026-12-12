@@ -34,6 +34,7 @@ Welcome to the Hibernate MCQ Examination! This is a comprehensive test designed 
 ## Topics Covered
 
 - Hibernate Introduction & Basics (What is Hibernate, ORM, Architecture)
+- **Hibernate 6.x** (Jakarta, persist/merge/remove, @JdbcTypeCode, encryption @Convert)
 - Hibernate Session & Lifecycle (Session, SessionFactory, Transaction)
 - Hibernate Mapping (Entity, @Entity, @Table, @Id, @Column, @GeneratedValue)
 - Hibernate Relationships (@OneToOne, @OneToMany, @ManyToOne, @ManyToMany)

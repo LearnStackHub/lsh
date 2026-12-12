@@ -15,10 +15,12 @@ Before you can use Hibernate, you need to configure it. Configuration tells Hibe
 
 ## Configuration Methods
 
-Hibernate can be configured in two ways:
-1. **XML Configuration** (hibernate.cfg.xml) - Traditional, recommended
+Hibernate can be configured in several ways:
+1. **XML Configuration** (\`hibernate.cfg.xml\`) - Still common for native Hibernate apps
 2. **Programmatic Configuration** - Using Java code
-3. **JPA Configuration** (persistence.xml) - JPA standard
+3. **JPA Configuration** (\`persistence.xml\`) - Jakarta Persistence standard (typical with Spring Boot)
+
+**Hibernate 6.x** uses **Jakarta** (\`jakarta.persistence\`), dialects like \`org.hibernate.dialect.MySQLDialect\`, and JPA-style Session methods (\`persist\`, \`merge\`, \`remove\`). See [Hibernate 6.x modern features](/tutorial/hibernate-modern-features).
 
 ---
 
@@ -50,7 +52,7 @@ Create \`hibernate.cfg.xml\` in your \`src/main/resources\` folder:
         
         <!-- Dialect -->
         <property name="hibernate.dialect">
-            org.hibernate.dialect.MySQL8Dialect
+            org.hibernate.dialect.MySQLDialect
         </property>
         
         <!-- Show SQL (for development) -->
@@ -96,7 +98,7 @@ Dialect tells Hibernate which database you're using so it can generate correct S
 \`\`\`xml
 <!-- MySQL 8 -->
 <property name="hibernate.dialect">
-    org.hibernate.dialect.MySQL8Dialect
+    org.hibernate.dialect.MySQLDialect
 </property>
 
 <!-- PostgreSQL -->
@@ -106,7 +108,7 @@ Dialect tells Hibernate which database you're using so it can generate correct S
 
 <!-- Oracle -->
 <property name="hibernate.dialect">
-    org.hibernate.dialect.Oracle12cDialect
+    org.hibernate.dialect.OracleDialect
 </property>
 \`\`\`
 
@@ -159,7 +161,7 @@ configuration.setProperty("hibernate.connection.password", "password");
 
 // Dialect
 configuration.setProperty("hibernate.dialect", 
-    "org.hibernate.dialect.MySQL8Dialect");
+    "org.hibernate.dialect.MySQLDialect");
 
 // Other settings
 configuration.setProperty("hibernate.show_sql", "true");
@@ -197,17 +199,9 @@ For production, use a proper connection pool instead of Hibernate's default.
 <property name="hibernate.hikari.minimumIdle">5</property>
 \`\`\`
 
-### C3P0
+### C3P0 (legacy)
 
-\`\`\`xml
-<property name="hibernate.connection.provider_class">
-    org.hibernate.connection.C3P0ConnectionProvider
-</property>
-<property name="hibernate.c3p0.min_size">5</property>
-<property name="hibernate.c3p0.max_size">20</property>
-<property name="hibernate.c3p0.timeout">300</property>
-<property name="hibernate.c3p0.max_statements">50</property>
-\`\`\`
+C3P0 integration is **legacy** in Hibernate 6.x. Prefer **HikariCP** (above) or supply a DataSource from your application. C3P0 is listed here only for older maintenance projects.
 
 ---
 
@@ -235,7 +229,7 @@ Here's a complete production-ready configuration:
         
         <!-- Dialect -->
         <property name="hibernate.dialect">
-            org.hibernate.dialect.MySQL8Dialect
+            org.hibernate.dialect.MySQLDialect
         </property>
         
         <!-- Connection Pool (HikariCP) -->
@@ -255,7 +249,7 @@ Here's a complete production-ready configuration:
         <!-- Second-Level Cache (optional) -->
         <property name="hibernate.cache.use_second_level_cache">true</property>
         <property name="hibernate.cache.region.factory_class">
-            org.hibernate.cache.ehcache.EhCacheRegionFactory
+            org.hibernate.cache.jcache.internal.JCacheRegionFactory
         </property>
         
         <!-- Entity Classes -->
@@ -400,7 +394,7 @@ Choose XML configuration for most cases, and use programmatic configuration when
   code: `// Hibernate Configuration Example
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "employees")
@@ -464,7 +458,7 @@ public class HibernateConfig {
             
             // Dialect
             configuration.setProperty("hibernate.dialect", 
-                "org.hibernate.dialect.MySQL8Dialect");
+                "org.hibernate.dialect.MySQLDialect");
             
             // Settings
             configuration.setProperty("hibernate.show_sql", "true");

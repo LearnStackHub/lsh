@@ -7,6 +7,8 @@ const springBootSMTP = {
 
 Hey there! I'm going to teach you how to send emails from your Spring Boot application. Don't worry if you're new to this - I'll explain everything step by step, just like I would if we were sitting together and I was showing you on my computer.
 
+**Spring Boot 3:** use \`spring-boot-starter-mail\` with **Jakarta Mail** APIs in code (\`jakarta.mail.*\`). Some older log snippets may still show \`javax.mail\` in exception class names — that is from pre-Jakarta stacks.
+
 ---
 
 ## What is SMTP?

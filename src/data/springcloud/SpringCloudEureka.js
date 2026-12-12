@@ -9,6 +9,8 @@ In a microservices architecture, services need to find each other. But services 
 
 Let me explain how Eureka solves this problem.
 
+**Stack:** **Spring Cloud 2025.0.x** + **Boot 3.4+** with \`spring-cloud-starter-netflix-eureka-server\` / \`eureka-client\`. [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## What is Service Registry?

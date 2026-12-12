@@ -9,6 +9,8 @@ Building an application is only half the work. You need to deploy it so users ca
 
 Let me show you how to deploy your Spring Boot application to production.
 
+**Production baseline (2026):** build with **Java 21 or 25 LTS**, run **Spring Boot 3.4+** fat JARs or containers; set \`spring.jpa.hibernate.ddl-auto=validate\` (or \`none\`) in prod. [Modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## Building Your Application
@@ -394,7 +396,7 @@ WantedBy=multi-user.target
 `,
   practiceQuestions: [
     {
-      question: 'Create a Dockerfile for your Spring Boot application that uses Java 17, copies the JAR file, exposes port 8080, and runs the application',
+      question: 'Create a Dockerfile for your Spring Boot 3 application that uses Java 21 LTS, copies the JAR file, exposes port 8080, and runs the application',
       hint: 'Use FROM openjdk:17-jdk-slim, COPY target/*.jar app.jar, EXPOSE 8080, ENTRYPOINT java -jar',
       starterCode: `# Dockerfile
 # TODO: Create Dockerfile for Spring Boot application

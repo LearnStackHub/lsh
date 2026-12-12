@@ -176,24 +176,24 @@ export const allQuestions = [
   },
   {
     id: 25,
-    question: "What is session.save() used for?",
+    question: "What is session.persist() used for in Hibernate 6?",
     options: ["To save entity", "To persist entity to database", "To update entity", "To delete entity"],
     correctAnswer: 1,
-    explanation: "session.save() persists a new entity to the database and returns the generated ID."
+    explanation: "session.persist() attaches a new entity to the persistence context so it is inserted when the transaction commits. Prefer persist() over deprecated save() in Hibernate 6."
   },
   {
     id: 26,
-    question: "What is session.persist() used for?",
-    options: ["Same as save()", "Similar to save() but doesn't return ID", "To update", "To delete"],
+    question: "How do you encrypt a String field in Hibernate 6 without a built-in @Encrypted annotation?",
+    options: ["@Encrypted on the field", "@Convert with AttributeConverter", "@Lob only", "@JdbcTypeCode only"],
     correctAnswer: 1,
-    explanation: "session.persist() is similar to save() but doesn't return the generated ID (void return type)."
+    explanation: "Hibernate core has no @Encrypted annotation. Use jakarta.persistence @Convert with an AttributeConverter to encrypt before write and decrypt after read."
   },
   {
     id: 27,
-    question: "What is session.update() used for?",
-    options: ["To save new entity", "To update existing entity", "To delete entity", "To find entity"],
+    question: "What is session.merge() used for in Hibernate 6?",
+    options: ["To insert only", "To attach detached entity state or save updates", "To delete entity", "To flush cache only"],
     correctAnswer: 1,
-    explanation: "session.update() updates an existing entity in the database."
+    explanation: "merge() copies state from a detached entity into the persistence context. It replaces deprecated update() and saveOrUpdate() for many use cases."
   },
   {
     id: 28,
@@ -204,10 +204,10 @@ export const allQuestions = [
   },
   {
     id: 29,
-    question: "What is session.delete() used for?",
+    question: "What is session.remove() used for?",
     options: ["To delete session", "To delete entity from database", "To clear session", "To close session"],
     correctAnswer: 1,
-    explanation: "session.delete() removes an entity from the database."
+    explanation: "session.remove() schedules deletion of a managed entity at commit. Prefer remove() over deprecated delete() in Hibernate 6."
   },
   {
     id: 30,
@@ -218,17 +218,17 @@ export const allQuestions = [
   },
   {
     id: 31,
-    question: "What is session.load() used for?",
+    question: "What is session.getReference() used for in Hibernate 6 (vs legacy load())?",
     options: ["Same as get()", "Retrieves entity by ID (throws exception if not found, lazy loading)", "To load all", "To load connection"],
     correctAnswer: 1,
-    explanation: "session.load() retrieves entity by ID with lazy loading. Throws exception if not found."
+    explanation: "getReference() returns a lazy proxy without hitting the DB until accessed. load() is deprecated in Hibernate 6; use getReference() or get()."
   },
   {
     id: 32,
-    question: "What is the difference between get() and load()?",
-    options: ["No difference", "get() returns null if not found, load() throws exception. load() uses lazy loading", "get() is deprecated", "load() is deprecated"],
+    question: "What is the difference between get() and getReference() in Hibernate 6?",
+    options: ["No difference", "get() returns null if not found; getReference() returns a lazy proxy and may throw when accessed if missing", "get() is deprecated", "Both are deprecated"],
     correctAnswer: 1,
-    explanation: "get() returns null if not found and hits database immediately. load() throws exception if not found and uses lazy loading."
+    explanation: "get() returns null if the row is missing (eager hit). getReference() returns a lazy proxy; load() is deprecated in Hibernate 6."
   },
   {
     id: 33,
@@ -539,17 +539,17 @@ export const allQuestions = [
   },
   {
     id: 76,
-    question: "What is Query.list() used for?",
+    question: "What is Query.getResultList() used for in Hibernate 6?",
     options: ["To list queries", "To execute query and return list of results", "To list parameters", "To list entities"],
     correctAnswer: 1,
-    explanation: "Query.list() executes the query and returns a list of results."
+    explanation: "getResultList() executes the query and returns a list of results. list() is deprecated."
   },
   {
     id: 77,
-    question: "What is Query.uniqueResult() used for?",
+    question: "What is Query.getSingleResult() used for?",
     options: ["To get unique query", "To execute query and return single result", "To get all results", "To get first result"],
     correctAnswer: 1,
-    explanation: "Query.uniqueResult() executes the query and returns a single result (throws exception if multiple results)."
+    explanation: "getSingleResult() returns one row or throws if none/multiple. uniqueResult() is deprecated."
   },
   {
     id: 78,
@@ -570,7 +570,7 @@ export const allQuestions = [
     question: "What is Criteria API in Hibernate?",
     options: ["A database", "Programmatic API for building type-safe queries", "A query language", "An annotation"],
     correctAnswer: 1,
-    explanation: "Criteria API is a programmatic, type-safe way to build queries in Hibernate."
+    explanation: "JPA Criteria API (CriteriaBuilder) is the type-safe programmatic query style in Hibernate 6. Legacy session.createCriteria() was removed."
   },
   {
     id: 81,

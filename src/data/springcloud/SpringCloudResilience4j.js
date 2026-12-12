@@ -9,6 +9,8 @@ In microservices, services can fail. Network issues, service overload, bugs - fa
 
 Let me explain the fault tolerance patterns and how to implement them with Resilience4j.
 
+Prefer \`spring-cloud-starter-circuitbreaker-resilience4j\` with **Spring Cloud 2025** — integrates with **Boot 3.4+**. [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## What is Fault Tolerance?

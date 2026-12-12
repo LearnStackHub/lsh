@@ -7,6 +7,8 @@ const springBootProjectSetup = {
 
 Spring Boot project setup involves configuring build tools, dependencies, and project structure. Multiple approaches exist, each suited to different development environments and team preferences. This guide covers the most common and reliable methods used in enterprise development.
 
+**Stack:** **Spring Boot 3.4.x**, **Java 17+** (use **21** in examples), **Jakarta EE**. Overview: [Spring Boot modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## Method 1: Using Spring Initializr (Recommended for Beginners)
@@ -29,8 +31,8 @@ The Spring Initializr interface presents configuration options for project metad
 - Choose **Java** (unless you know Kotlin or Groovy)
 
 **Spring Boot Version:**
-- Use the latest stable version (usually pre-selected)
-- Don't change this unless you have a specific reason
+- Use the latest **3.x** stable version (e.g. **3.4.x** or newer on Initializr in 2026)
+- Avoid **2.7** for new learning unless you maintain legacy apps
 
 **Project Metadata:**
 - **Group:** Your company domain in reverse (e.g., \`com.example\`)
@@ -39,7 +41,7 @@ The Spring Initializr interface presents configuration options for project metad
 - **Description:** What your project does
 - **Package name:** Usually auto-filled based on Group
 - **Packaging:** **JAR** (for microservices) or **WAR** (for traditional deployment)
-- **Java Version:** Choose **17** or **21** (LTS versions)
+- **Java Version:** Choose **21** or **25** (LTS); **17** minimum for Spring Boot 3
 
 ### Step 3: Add Dependencies
 
@@ -92,7 +94,7 @@ If you're using IntelliJ IDEA, you can create Spring Boot projects directly from
 - **Artifact:** my-spring-boot-app
 - **Package name:** com.example.my-spring-boot-app
 - **Packaging:** JAR
-- **Java:** 17 or 21
+- **Java:** 21 or 25 (17 minimum)
 
 Click "Next"
 
@@ -146,7 +148,7 @@ my-spring-boot-app/
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.0</version>
+        <version>3.4.4</version>
         <relativePath/>
     </parent>
 
@@ -157,7 +159,7 @@ my-spring-boot-app/
     <description>My first Spring Boot application</description>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>21</java.version>
     </properties>
 
     <dependencies>
@@ -347,7 +349,7 @@ Remember: The hardest part is getting started. Once your project is set up, ever
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.0</version>
+        <version>3.4.4</version>
     </parent>
     
     <groupId>com.example</groupId>

@@ -16,6 +16,8 @@ Use this rule:
 | Spring Boot 2.x | Spring Cloud Sleuth |
 | Spring Boot 3.x and newer | Micrometer Tracing + Zipkin/OpenTelemetry |
 
+Full BOM and starter list: [Spring Cloud modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## What is Distributed Tracing?

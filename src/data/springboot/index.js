@@ -1,5 +1,6 @@
 // Spring Boot Topics
 import springBootIntroduction from './SpringBootIntroduction';
+import springBootModernStack from './SpringBootModernStack';
 import springBootProjectSetup from './SpringBootProjectSetup';
 import springBootConfiguration from './SpringBootConfiguration';
 import springBootRestAPI from './SpringBootRestAPI';
@@ -17,6 +18,7 @@ import springBootMCQ from './SpringBootMCQ';
 
 export {
   springBootIntroduction,
+  springBootModernStack,
   springBootProjectSetup,
   springBootConfiguration,
   springBootRestAPI,

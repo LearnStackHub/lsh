@@ -33,6 +33,7 @@ Welcome to the Spring Boot MCQ Examination! This is a comprehensive test designe
 
 ## Topics Covered
 
+- Spring Boot 3.x stack (Java 17+, Jakarta, Spring Framework 6, Hibernate 6)
 - Spring Boot Introduction (Auto-configuration, Starters, Embedded servers)
 - Spring Boot Configuration (application.properties, YAML, Profiles, @ConfigurationProperties)
 - Spring Boot REST API (@RestController, @RequestMapping, @RequestBody, ResponseEntity)

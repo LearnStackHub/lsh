@@ -9,6 +9,8 @@ Spring Boot Security, built on Spring Security framework, provides comprehensive
 
 Enterprise applications across industries utilize Spring Security for protecting REST APIs, web applications, and microservices. Banking systems use it for secure transaction processing, healthcare applications protect patient data, and e-commerce platforms secure customer information. Understanding Spring Security is essential for building secure, production-ready applications.
 
+**Spring Security 6 (Boot 3):** configure security with a \`SecurityFilterChain\` \`@Bean\` — not \`WebSecurityConfigurerAdapter\`. See [modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## What is Spring Security?

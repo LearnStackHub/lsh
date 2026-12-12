@@ -7,6 +7,8 @@ const springBootActuator = {
 
 Once your application is deployed, you need to monitor it. Is it healthy? How many requests is it handling? What's the memory usage? Spring Boot Actuator provides endpoints to monitor and manage your application.
 
+**Boot 3 note:** expose only needed endpoints in production (\`management.endpoints.web.exposure.include\`), secure \`/actuator/**\`, and prefer **Prometheus/Micrometer** integrations from the 3.x stack. [Modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## What is Spring Boot Actuator?

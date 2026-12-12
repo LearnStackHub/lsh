@@ -1,4 +1,5 @@
 // Spring Cloud Topics
+import springCloudModernStack from './SpringCloudModernStack';
 import springCloudMicroservicesProject from './SpringCloudMicroservicesProject';
 import springCloudConfigServer from './SpringCloudConfigServer';
 import springCloudEureka from './SpringCloudEureka';
@@ -11,6 +12,7 @@ import springCloudSecurity from './SpringCloudSecurity';
 import springCloudELK from './SpringCloudELK';
 
 export {
+  springCloudModernStack,
   springCloudMicroservicesProject,
   springCloudConfigServer,
   springCloudEureka,
@@ -24,6 +26,7 @@ export {
 };
 
 export default {
+  springCloudModernStack,
   springCloudMicroservicesProject,
   springCloudConfigServer,
   springCloudEureka,
