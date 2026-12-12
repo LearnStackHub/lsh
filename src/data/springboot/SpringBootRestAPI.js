@@ -9,6 +9,8 @@ REST (Representational State Transfer) APIs serve as the communication layer bet
 
 Enterprise applications across industries utilize REST APIs for various purposes: e-commerce platforms expose product and order APIs, financial services provide transaction and account APIs, social media platforms offer user and content APIs, and cloud services expose management APIs. Understanding REST API development with Spring Boot is essential for modern Java developers building microservices, web applications, and mobile backends.
 
+Tutorials here target **Spring Boot 3.x** (Java **17+**, Jakarta validation with \`jakarta.validation\`). Stack reference: [modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## What is REST?

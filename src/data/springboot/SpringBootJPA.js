@@ -9,6 +9,8 @@ Spring Boot with JPA (Java Persistence API) provides a powerful and efficient so
 
 Enterprise applications across various industries utilize Spring Boot JPA for data persistence, including e-commerce platforms, financial systems, healthcare applications, and content management systems. Major organizations rely on JPA for its ability to abstract database operations, improve code maintainability, and provide consistent data access patterns.
 
+**Spring Boot 3 / Hibernate 6:** Use \`jakarta.persistence\` on entities, Boot **3.4.x**+ starters, and see [Spring Boot modern stack](/springboot/spring-boot-modern-stack) and [Hibernate 6 features](/tutorial/hibernate-modern-features).
+
 ---
 
 ## What is JPA?
@@ -47,7 +49,7 @@ In your \`pom.xml\`, add:
     <!-- MySQL Driver -->
     <dependency>
         <groupId>com.mysql</groupId>
-        <artifactId>mysql-connector-java</artifactId>
+        <artifactId>mysql-connector-j</artifactId>
     </dependency>
 </dependencies>
 \`\`\`
@@ -67,7 +69,7 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+# Dialect: optional on Spring Boot 3 — Hibernate 6 auto-detects MySQL; use MySQLDialect only if needed
 \`\`\`
 
 **What each property does:**

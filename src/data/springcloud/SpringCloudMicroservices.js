@@ -11,6 +11,8 @@ Think of it like a restaurant. A monolith is like a small family restaurant wher
 
 Let me walk you through everything you need to know about microservices and how to build them with Spring Cloud.
 
+**Modern baseline (2026):** **Spring Boot 3.4+**, **Spring Cloud 2025.0.x**, **Java 21**, **Micrometer Tracing** (not Sleuth), Gateway artifact \`spring-cloud-starter-gateway-server-webflux\`. Details: [Spring Cloud modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## 1. Microservices Architecture Fundamentals
@@ -316,33 +318,23 @@ server.port=8081
 
 ### Connecting Client Services
 
-**Step 1: Add Dependency**
-
-In your service's pom.xml:
+**Step 1: Add dependency**
 
 \`\`\`xml
 <dependency>
     <groupId>org.springframework.cloud</groupId>
     <artifactId>spring-cloud-starter-config</artifactId>
 </dependency>
-<dependency>
-    <groupId>org.springframework.cloud</groupId>
-    <artifactId>spring-cloud-starter-bootstrap</artifactId>
-</dependency>
 \`\`\`
 
-**Step 2: Create bootstrap.properties**
-
-Create bootstrap.properties (not application.properties) in your service:
+**Step 2: Connect in application.properties (Boot 3)**
 
 \`\`\`properties
 spring.application.name=user-service
-spring.cloud.config.uri=http://localhost:8888
+spring.config.import=optional:configserver:http://localhost:8888
 \`\`\`
 
-**Why bootstrap.properties?**
-
-Bootstrap properties are loaded before application.properties. The service needs to know where the Config Server is before it can load its configuration.
+Legacy alternative: \`spring-cloud-starter-bootstrap\` + \`bootstrap.properties\` — see [Config Server](/tutorial/spring-cloud-config-server).
 
 **Step 3: Access Configuration**
 
@@ -604,7 +596,7 @@ All requests go through the gateway.
 \`\`\`xml
 <dependency>
     <groupId>org.springframework.cloud</groupId>
-    <artifactId>spring-cloud-starter-gateway</artifactId>
+    <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
 </dependency>
 <dependency>
     <groupId>org.springframework.cloud</groupId>

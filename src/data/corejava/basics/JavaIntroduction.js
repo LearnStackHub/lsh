@@ -1,7 +1,7 @@
 const javaIntroduction = {
   id: 'java-introduction',
   title: 'Core Java Introduction for Freshers',
-  description: 'Learn Core Java from scratch with realtime examples, JVM JDK JRE architecture, first Java program, backend use cases, fresher roadmap, interview points, and SEO-friendly beginner guidance.',
+  description: 'Learn Core Java from scratch: JDK 21/25 LTS, Java version roadmap, JVM JDK JRE, first program, backend use cases, fresher roadmap, and interview points.',
   content: `
 # Core Java Introduction for Freshers with Realtime Examples
 
@@ -10,6 +10,51 @@ Java is a high-level, object-oriented programming language used to build backend
 The most important idea in Java is simple: you write source code, compile it into bytecode, and the Java Virtual Machine runs that bytecode on different operating systems. This is why Java is known for **Write Once, Run Anywhere**.
 
 For a beginner, Java may look strict at first because it uses classes, methods, data types, access modifiers, and semicolons. That strictness is useful. It teaches clean structure, object-oriented thinking, error handling, and code organization, which are important in real company projects.
+
+---
+
+## Java versions in 2026 — what freshers should know
+
+Java ships on a **predictable schedule**: a new **feature release** every **six months** (March and September), plus **Long-Term Support (LTS)** releases for production systems that need years of security fixes.
+
+### Which JDK should you install?
+
+| Goal | Recommended JDK | Why |
+|------|-----------------|-----|
+| **Learning Core Java today** | **JDK 21 LTS** or **JDK 25 LTS** | Stable, widely documented, matches most new courses and Spring Boot 3.x stacks |
+| **First job / college lab** | Use the version your syllabus or company standard says (often **17**, **21**, or **25**) | Avoids \`UnsupportedClassVersionError\` in CI and deployment |
+| **Legacy maintenance only** | JDK **8** or **11** | Still seen in old codebases — not the default for *new* learning unless required |
+
+**Distributions (all valid OpenJDK builds):** [Eclipse Temurin (Adoptium)](https://adoptium.net/), [Oracle JDK](https://www.oracle.com/java/technologies/downloads/), [Amazon Corretto](https://aws.amazon.com/corretto/), [Microsoft Build of OpenJDK](https://www.microsoft.com/openjdk), [jdk.java.net](https://jdk.java.net/).
+
+Verify after install:
+
+\`\`\`bash
+java -version
+javac -version
+\`\`\`
+
+Full install steps: [Java Environment Setup](/corejava/java-environment-setup).
+
+### LTS vs feature releases
+
+| Type | Support | Typical use |
+|------|---------|-------------|
+| **LTS** (8, 11, 17, 21, **25**, …) | Years of updates | Servers, banks, long-lived products |
+| **Feature** (22, 23, 24, 26, …) | Short support window | Trying new language features early |
+
+### Modern language features (by version — high level)
+
+| Version | Highlights you will hear in interviews |
+|---------|----------------------------------------|
+| **Java 8** | Lambdas, Stream API, \`Optional\`, \`java.time\` — still common in older code |
+| **Java 10–11** | Local \`var\` (10), standard **HTTP Client** (11), modular JDK without bundled Java EE |
+| **Java 17** | **Records**, **sealed classes**, pattern matching for \`instanceof\` |
+| **Java 21** | **Virtual threads**, sequenced collections, record patterns |
+| **Java 22–24** | Incremental pattern matching, unnamed variables, stream gatherers (features mature over releases) |
+| **Java 25 (LTS, 2025)** | Next long-term baseline for many greenfield projects after 21 |
+
+Deep dives on post-8 features: start with [Java 8 introduction](/java8/introduction), then practice records and virtual threads as you reach advanced topics.
 
 ---
 
@@ -48,7 +93,8 @@ Many freshers jump directly to Spring Boot and struggle because Spring Boot is b
 | Collections | Lists from database, maps for lookups, sets for uniqueness |
 | Exceptions | API error handling and validation failures |
 | Threads | Background jobs and concurrent processing |
-| Java 8 streams | Filtering, mapping, grouping, and report generation |
+| Java 8+ streams & records (17+) | Filtering, mapping, grouping; compact data classes with records |
+| Java 21+ virtual threads | High-throughput APIs without one OS thread per request (with Spring Boot 3.2+) |
 | JDBC basics | How Java talks to databases |
 
 ### Realtime Example
@@ -178,9 +224,9 @@ Follow this order if your goal is a Java backend developer job:
 10. [Collections Framework](/corejava/collection-introduction)
 11. [Exception Handling](/corejava/exception-introduction)
 12. [Multithreading](/corejava/thread-introduction)
-13. [Java 8](/java8/introduction)
+13. Modern Java: [Java 8 features](/java8/introduction) (streams, lambdas), then records/sealed classes (17+) and virtual threads (21+) as you advance
 14. [JDBC](/tutorial/jdbc-introduction)
-15. [Spring Boot](/springboot/spring-boot-introduction)
+15. [Spring Boot](/springboot/spring-boot-introduction) (Java **17+** minimum for Spring Boot 3.x; **21** common in 2026)
 
 ---
 
@@ -224,13 +270,18 @@ The team recognized that existing programming languages like C++ were too comple
 | 2017 | Java 9 | Modules (Project Jigsaw), JShell |
 | 2018 | Java 11 (LTS) | Local variable syntax for lambdas, HTTP client |
 | 2021 | Java 17 (LTS) | Sealed classes, pattern matching, records |
-| 2023 | Java 21 (LTS) | Virtual threads, pattern matching enhancements |
+| 2023 | Java 21 (LTS) | Virtual threads, sequenced collections, record patterns |
+| 2024 | Java 22 | Unnamed variables and patterns, stream gatherers (preview) |
+| 2024 | Java 23 | Primitive types in patterns, flexible constructor bodies (preview) |
+| 2025 | Java 24 | Feature release (language/API updates on the six-month cadence) |
+| 2025 | Java 25 (LTS) | Long-term support release; common choice for new enterprise JVM standards after 21 |
+| 2026 | Java 26 | Six-month feature release (March 2026 cadence) |
 
 ### Modern Java Development
 
-Since 2017, Oracle has adopted a rapid release cycle, delivering new Java versions every six months. Long-Term Support (LTS) versions are released every three years, providing stability for enterprise applications. This approach allows Java to quickly adopt modern programming language features while maintaining backward compatibility for existing applications.
+Since **Java 9**, the platform uses a **six-month feature release** train (March and September). **LTS releases** (for example **17**, **21**, and **25**) receive extended support and are what most companies pick for production JVMs.
 
-Current LTS versions include Java 8, Java 11, Java 17, and Java 21. Organizations typically standardize on LTS versions for production environments to ensure long-term support and stability.
+**In 2026**, you will still see **Java 8** and **11** in maintenance code, **17** and **21** in active services, and growing adoption of **Java 25 LTS** on new projects. Freshers should learn language features through **17+** (records, sealed types) and be aware of **21+** (virtual threads) even if the first job runs an older LTS.
 
 ---
 
@@ -747,7 +798,7 @@ After mastering Java fundamentals, you should learn:
 
 ### Is Java still relevant in 2026?
 
-Absolutely! Java remains one of the most popular programming languages. It's used by major companies, has strong community support, regular updates (Java 21 LTS released in 2023), and continues to evolve with modern features like virtual threads and pattern matching. Java is here to stay.
+Absolutely. Java remains one of the most used languages for backend and Android work. The platform still ships **twice-yearly feature releases** and **LTS lines** (**21** and **25** are the baselines most teams discuss for new work in 2026). Modern additions—**records**, **sealed classes**, **virtual threads**, and ongoing **pattern matching**—keep the language competitive while older LTS versions stay supported for existing systems.
 
 ### How long does it take to learn Java?
 
@@ -776,7 +827,8 @@ Before proceeding to the next tutorial, ensure you understand these fundamental 
 - **Java is platform-independent**: Write code once, run it anywhere with a JVM
 - **JDK vs JRE vs JVM**: JDK is for development, JRE is for running applications, JVM executes bytecode
 - **Java compilation process**: Source code (.java) → Bytecode (.class) → JVM execution
-- **Java editions**: Java SE is the foundation; Java EE/Jakarta EE extends it for enterprise applications
+- **Java editions**: Java SE is the foundation; Jakarta EE extends it for enterprise applications (formerly Java EE)
+- **Versions**: Prefer **JDK 21 or 25 LTS** for learning; match your project's LTS in production
 - **Wide industry adoption**: Java powers applications in finance, e-commerce, mobile, big data, and enterprise software
 - **Strong career opportunities**: Java developers are in high demand across multiple industries
 
@@ -863,6 +915,9 @@ Mention operational concerns—monitoring, GC tuning, and backward compatibility
 ### 10. What is one honest limitation of Java as a platform?
 **Answer:** JVM startup and memory footprint can be heavier than native runtimes, which matters for CLI tools and tiny edge devices unless you use custom runtimes or GraalVM native images.
 Pair that with a mitigation (containers with enough RAM, AOT compilation, or choosing a lighter stack where appropriate).
+
+### 11. What is an LTS Java version and why do companies care?
+**Answer:** LTS releases (for example 17, 21, 25) receive long-term security and bugfix support, so operations teams can standardize one JVM for years. Feature releases (22, 23, 24, 26) ship new syntax and APIs faster but have a shorter support window—fine for experimentation, less common as the default production JDK.
 
 `,
   code: `// Let's start with a simple program

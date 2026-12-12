@@ -9,6 +9,8 @@ Spring Boot is an open-source Java framework built on top of the [Spring Framewo
 
 Spring Boot was created by Pivotal Software (now part of VMware) to address the complexity and configuration overhead associated with traditional Spring Framework applications. It provides opinionated defaults and auto-configuration capabilities that significantly reduce development time and configuration complexity.
 
+**Spring Boot 3.x (2026 baseline):** requires **Java 17+** (use **21** or **25 LTS**), runs on **Spring Framework 6**, and uses **Jakarta EE** APIs. Spring Boot **2.x** is legacy. See [Spring Boot 3 modern stack](/springboot/spring-boot-modern-stack) for versions, imports, and migration notes from Boot 2.
+
 ---
 
 ## What is Spring Boot?
@@ -132,7 +134,7 @@ When you add a database dependency (like MySQL connector), Spring Boot's auto-co
 // You add this to pom.xml:
 <dependency>
     <groupId>mysql</groupId>
-    <artifactId>mysql-connector-java</artifactId>
+    <artifactId>mysql-connector-j</artifactId>
 </dependency>
 
 // Spring Boot automatically:
@@ -242,12 +244,16 @@ my-spring-boot-app/
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.0</version>
+        <version>3.4.4</version>
     </parent>
     
     <groupId>com.example</groupId>
     <artifactId>my-spring-boot-app</artifactId>
     <version>1.0.0</version>
+    
+    <properties>
+        <java.version>21</java.version>
+    </properties>
     
     <dependencies>
         <!-- Web starter - includes everything for web apps -->

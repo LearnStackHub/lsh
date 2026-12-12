@@ -9,6 +9,8 @@ Configuration is how you tell Spring Boot how to behave. What port to use, which
 
 This guide covers all methods for configuring Spring Boot applications, including properties files, YAML configuration, environment variables, and programmatic configuration.
 
+**Spring Boot 3.x:** Use **Jakarta**-aligned dependencies, **Java 17+**, and Hibernate 6 property keys where applicable. Stack reference: [Spring Boot 3 modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## Understanding Configuration Files
@@ -296,7 +298,7 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
+        # dialect: org.hibernate.dialect.MySQLDialect  # optional on Boot 3 / Hibernate 6
         format_sql: true
 
 logging:

@@ -34,6 +34,8 @@ You already know Spring Boot: controller, service, repository, \`application.pro
 
 Think of it like adding email support. You do not rewrite the whole project. You add a dependency, write a service method, expose an endpoint. Spring AI works the same way.
 
+**2026 stack (read next):** **Spring Boot 3.4+**, **Java 21**, **Spring AI BOM 1.1.x**, **ChatClient**, starters like \`spring-ai-starter-model-openai\`. Full version map: [Spring AI 1.1 modern stack](/springai/modern-stack). Requires [Spring Boot 3](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## First, let us clear the jargon
@@ -403,7 +405,7 @@ You can for a demo. Spring AI gives a maintained abstraction for multiple provid
 
 ## What comes next
 
-In the next module we wire up a real Spring Boot project: Maven dependency, \`application.properties\`, API key via environment variable, a service with \`ChatClient.Builder\`, and a POST endpoint you can test with Postman or cURL.
+Read **[Spring AI 1.1 modern stack](/springai/modern-stack)** for BOM versions and starters, then wire up a real project in **[OpenAI Integration](/springai/openai-integration)**: Maven, \`application.properties\`, API key via environment variable, \`ChatClient.Builder\`, and a POST endpoint you can test with Postman or cURL.
 `
 };
 

@@ -7,6 +7,8 @@ const hibernateBatchProcessing = {
 
 When you need to insert, update, or delete thousands of records, doing it one by one is extremely slow. Batch processing allows you to process multiple records in a single database round-trip, dramatically improving performance.
 
+**Hibernate 6.x:** Use \`persist\` for inserts, \`remove\` for deletes, and rely on **dirty checking** for updates to managed entities (or \`merge\` for detached rows). Tune \`hibernate.jdbc.batch_size\` as before. [Modern API summary](/tutorial/hibernate-modern-features).
+
 ---
 
 ## The Problem: Processing Large Data
@@ -17,7 +19,7 @@ When you need to insert, update, or delete thousands of records, doing it one by
 // Inserting 10,000 records - VERY SLOW!
 for (int i = 0; i < 10000; i++) {
     Product product = new Product("Product " + i, 99.99);
-    session.save(product); // Each save = 1 database round-trip
+    session.persist(product); // Each save = 1 database round-trip
 }
 // Result: 10,000 database round-trips = VERY SLOW!
 \`\`\`
@@ -34,7 +36,7 @@ for (int i = 0; i < 10000; i++) {
 // Inserting 10,000 records - FAST!
 for (int i = 0; i < 10000; i++) {
     Product product = new Product("Product " + i, 99.99);
-    session.save(product);
+    session.persist(product);
     
     if (i % 50 == 0) { // Batch size = 50
         session.flush(); // Send batch to database
@@ -81,7 +83,7 @@ Transaction tx = session.beginTransaction();
 
 for (int i = 0; i < 10000; i++) {
     Product product = new Product("Product " + i, 99.99);
-    session.save(product);
+    session.persist(product);
     
     // Flush and clear every 50 records
     if (i % 50 == 0) {
@@ -109,7 +111,7 @@ public void importProductsFromCSV(String csvFile) {
         while ((line = reader.readLine()) != null) {
             String[] data = line.split(",");
             Product product = new Product(data[0], Double.parseDouble(data[1]));
-            session.save(product);
+            session.persist(product);
             
             count++;
             if (count % batchSize == 0) {
@@ -151,14 +153,14 @@ public void updateProductPrices(double discountPercent) {
     query.setFirstResult(0);
     query.setMaxResults(1000); // Process 1000 at a time
     
-    List<Product> products = query.list();
+    List<Product> products = query.getResultList();
     int batchSize = 50;
     int count = 0;
     
     for (Product product : products) {
         double newPrice = product.getPrice() * (1 - discountPercent / 100);
         product.setPrice(newPrice);
-        session.update(product);
+        // managed entity — commit flushes changes (update() deprecated);
         
         count++;
         if (count % batchSize == 0) {
@@ -212,7 +214,7 @@ public void deleteProductsInBatches(List<Long> productIds) {
     for (Long id : productIds) {
         Product product = session.get(Product.class, id);
         if (product != null) {
-            session.delete(product);
+            session.remove(product);
             
             count++;
             if (count % batchSize == 0) {
@@ -285,7 +287,7 @@ public void migrateUsersFromOldSystem(List<OldUser> oldUsers) {
         try {
             // Convert old user to new user
             User newUser = convertToNewUser(oldUser);
-            session.save(newUser);
+            session.persist(newUser);
             
             successCount++;
             if (successCount % batchSize == 0) {
@@ -422,7 +424,7 @@ public class InventoryService {
                 // Update existing
                 product.setStock(update.getStock());
                 product.setPrice(update.getPrice());
-                session.update(product);
+                // managed entity — commit flushes changes (update() deprecated);
                 updated++;
             } else {
                 // Create new
@@ -431,7 +433,7 @@ public class InventoryService {
                 product.setName(update.getName());
                 product.setPrice(update.getPrice());
                 product.setStock(update.getStock());
-                session.save(product);
+                session.persist(product);
                 created++;
             }
             
@@ -546,7 +548,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.StatelessSession;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.time.LocalDate;
@@ -585,7 +587,7 @@ public class BatchInsertExample {
         int count = 0;
         
         for (Product product : products) {
-            session.save(product);
+            session.persist(product);
             
             count++;
             if (count % batchSize == 0) {
@@ -620,7 +622,7 @@ public class BatchInsertExample {
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split(",");
                 Product product = new Product(data[0], Double.parseDouble(data[1]));
-                session.save(product);
+                session.persist(product);
                 
                 count++;
                 if (count % batchSize == 0) {
@@ -662,14 +664,14 @@ public class BatchUpdateExample {
             query.setFirstResult(offset);
             query.setMaxResults(batchSize);
             
-            List<Product> products = query.list();
+            List<Product> products = query.getResultList();
             if (products.isEmpty()) break;
             
             int count = 0;
             for (Product product : products) {
                 double newPrice = product.getPrice() * (1 - discountPercent / 100);
                 product.setPrice(newPrice);
-                session.update(product);
+                // managed entity — commit flushes changes (update() deprecated);
                 
                 count++;
                 if (count % updateBatchSize == 0) {
@@ -768,7 +770,7 @@ public class DataMigrationService {
         for (OldProduct old : oldProducts) {
             try {
                 Product newProduct = convert(old);
-                session.save(newProduct);
+                session.persist(newProduct);
                 
                 success++;
                 if (success % batchSize == 0) {

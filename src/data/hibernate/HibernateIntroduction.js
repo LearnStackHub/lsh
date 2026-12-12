@@ -44,8 +44,8 @@ This pattern repeats for every entity, every table, and every database operation
 With Hibernate, the same operation becomes:
 
 \`\`\`java
-// Hibernate way - simple and clean
-session.save(user);
+// Hibernate 6 way - simple and clean (JPA-style API)
+session.persist(user);
 \`\`\`
 
 Hibernate automatically generates the appropriate SQL INSERT statement, manages the database connection through the session, and maps the object properties to table columns based on entity mappings.
@@ -161,7 +161,7 @@ E-commerce platforms use Hibernate for product catalog management and order proc
    - Order placement uses Hibernate transactions to save Order, OrderItems, and Payment entities atomically
    - Order tracking loads complete order graph with all related entities
 
-**Development Efficiency:** Without Hibernate, developers write 100+ lines of [JDBC](/tutorial/jdbc-introduction) code for each operation. With Hibernate, a single \`session.save(order)\` call handles all persistence logic.
+**Development Efficiency:** Without Hibernate, developers write 100+ lines of [JDBC](/tutorial/jdbc-introduction) code for each operation. With Hibernate, a single \`session.persist(order)\` call handles persistence logic.
 
 ### Application Example 2: Social Media Content Management
 
@@ -299,7 +299,7 @@ public class UserDAO {
         
         try {
             tx = session.beginTransaction();
-            session.save(user);
+            session.persist(user);
             tx.commit();
             System.out.println("User saved successfully!");
         } catch (Exception e) {
@@ -363,15 +363,22 @@ To use Hibernate, you need:
 3. **Configuration file** (hibernate.cfg.xml)
 4. **Entity classes** with mapping
 
-### Maven Dependency
+### Maven Dependency (Hibernate 6.x)
 
 \`\`\`xml
 <dependency>
-    <groupId>org.hibernate</groupId>
+    <groupId>org.hibernate.orm</groupId>
     <artifactId>hibernate-core</artifactId>
-    <version>5.6.15.Final</version>
+    <version>6.4.4.Final</version>
+</dependency>
+<dependency>
+    <groupId>jakarta.persistence</groupId>
+    <artifactId>jakarta.persistence-api</artifactId>
+    <version>3.1.0</version>
 </dependency>
 \`\`\`
+
+Use \`jakarta.persistence\` imports (not \`javax.persistence\`). See [Hibernate 6.x modern features](/tutorial/hibernate-modern-features) for encryption, new annotations, and API changes.
 
 ---
 
@@ -384,7 +391,7 @@ Hibernate is a powerful ORM framework that:
 - Offers advanced features like caching and lazy loading
 - Makes database operations more intuitive
 
-In the next tutorials, we'll dive deeper into Hibernate configuration, mapping, queries, and advanced features. Get ready to write less code and build more powerful applications!
+In the next tutorials, we'll dive deeper into Hibernate configuration, mapping, queries, and advanced features—including the dedicated [Hibernate 6.x modern features](/tutorial/hibernate-modern-features) lesson on Jakarta, encryption with \`@Convert\`, and new annotations.
 
 **Related Topics:**
 - Test your Hibernate APIs with [Postman and Swagger](/tutorial/spring-boot-postman-swagger) integration
@@ -448,7 +455,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 // Entity class
 @Entity
@@ -507,7 +514,7 @@ public class HibernateDemo {
         
         try {
             tx = session.beginTransaction();
-            session.save(user);
+            session.persist(user);
             tx.commit();
             System.out.println("User saved: " + user);
         } catch (Exception e) {

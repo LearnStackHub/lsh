@@ -9,6 +9,8 @@ In a microservices architecture, you have many services, each with its own confi
 
 Let me explain what Config Server is and how to use it.
 
+**2026 stack:** **Spring Boot 3.4+** with **Spring Cloud BOM 2025.0.x**. Prefer \`spring.config.import=configserver:...\` in \`application.properties\` over legacy bootstrap context. See [Spring Cloud modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## What is Centralized Configuration?
@@ -199,43 +201,40 @@ Each service has its own configuration file in the repository.
 
 Now let's connect your microservices to the Config Server.
 
-### Step 1: Add Dependencies to Your Service
+### Step 1: Add Config Client dependency
 
-In your service's pom.xml:
+In your service's \`pom.xml\`:
 
 \`\`\`xml
 <dependency>
     <groupId>org.springframework.cloud</groupId>
     <artifactId>spring-cloud-starter-config</artifactId>
 </dependency>
-<dependency>
-    <groupId>org.springframework.cloud</groupId>
-    <artifactId>spring-cloud-starter-bootstrap</artifactId>
-</dependency>
 \`\`\`
 
-These dependencies allow your service to connect to Config Server.
+Import \`spring-cloud-dependencies\` **2025.0.x** in the parent POM ([modern stack](/tutorial/spring-cloud-modern-stack)).
 
-### Step 2: Create bootstrap.properties
+### Step 2 (recommended) — \`spring.config.import\` in application.properties
 
-Create a file named bootstrap.properties in your service's src/main/resources folder.
+**Boot 3 / Spring Cloud 2025** pattern — no bootstrap starter required:
 
-**Important:** Use bootstrap.properties, NOT application.properties for Config Server connection.
+\`\`\`properties
+spring.application.name=user-service
+spring.config.import=optional:configserver:http://localhost:8888
+\`\`\`
+
+\`optional:\` lets the service start in local dev when Config Server is not running.
+
+### Step 2 (legacy) — bootstrap.properties
+
+Older tutorials use \`spring-cloud-starter-bootstrap\` + \`bootstrap.properties\`:
 
 \`\`\`properties
 spring.application.name=user-service
 spring.cloud.config.uri=http://localhost:8888
 \`\`\`
 
-**Why bootstrap.properties?**
-
-Bootstrap properties are loaded before application.properties. Your service needs to know where the Config Server is BEFORE it can load its configuration.
-
-**The Loading Order:**
-1. Bootstrap properties load first
-2. Service connects to Config Server
-3. Config Server provides configuration
-4. Application properties load (can override Config Server values)
+Use this only when maintaining legacy apps; new projects should prefer **\`spring.config.import\`**.
 
 ### Step 3: Access Configuration
 
@@ -526,7 +525,7 @@ public class UserController {
 
 **Solutions:**
 - Make sure Config Server is running
-- Check the URL in bootstrap.properties
+- Check \`spring.config.import\` or \`spring.cloud.config.uri\` (bootstrap)
 - Check firewall settings
 - Verify port 8888 is accessible
 
@@ -603,7 +602,7 @@ Spring Cloud Config Server provides centralized configuration management:
 
 **Key Concepts:**
 - Config Server reads from Git
-- Services connect via bootstrap.properties
+- Services connect via \`spring.config.import\` (preferred) or legacy bootstrap
 - Use @RefreshScope for dynamic updates
 - Use profiles for different environments
 - Encrypt sensitive data

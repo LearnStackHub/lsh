@@ -7,7 +7,9 @@ const springBootValidation = {
 
 Users will always enter wrong data. That's a fact. Your job is to catch those mistakes before they cause problems. Validation ensures data is correct before it reaches your business logic.
 
-Spring Boot makes validation easy with Bean Validation (JSR-303). Let me show you how to validate input data properly.
+Spring Boot makes validation easy with **Jakarta Bean Validation** (\`jakarta.validation.constraints.*\`, \`@Valid\`) on **Spring Boot 3**. (Legacy tutorials used \`javax.validation\` on Boot 2.)
+
+[Spring Boot modern stack](/springboot/spring-boot-modern-stack) · [Java versions](/corejava/java-introduction)
 
 ---
 

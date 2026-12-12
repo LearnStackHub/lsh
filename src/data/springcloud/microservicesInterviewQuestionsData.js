@@ -292,7 +292,7 @@ Best practices:
 • Keep service-specific config in separate files — avoid one giant application.yml
 • Version config changes like code — tag releases that match service deployments
 
-Interview tip: Mention bootstrap context — services need minimal local config (only Config Server URL) and pull everything else remotely.`
+Interview tip: For Boot 3, mention spring.config.import=configserver:... (modern) or legacy bootstrap context for Config Client.`
     },
     {
       num: 12,

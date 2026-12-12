@@ -9,6 +9,8 @@ When services need to call each other, you have options: RestTemplate, WebClient
 
 Let me explain what Feign is and how to use it.
 
+Use with **Spring Cloud LoadBalancer** (not Ribbon) on **Boot 3** / **Cloud 2025**. [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## What is Declarative REST Client?

@@ -9,6 +9,8 @@ In microservices, you can't use session-based authentication (services are state
 
 Let me explain how to implement security in microservices.
 
+**Boot 3:** **Spring Security 6**, **Jakarta servlet** APIs, **OAuth2 Resource Server** / JWT. Gateway filters use reactive security on **gateway-server-webflux**. [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## Stateless Authentication
@@ -251,10 +253,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @Component

@@ -11,6 +11,8 @@ Mapping is the process of telling Hibernate how your Java objects relate to data
 
 We'll focus on annotations as they're more commonly used today.
 
+**Hibernate 6.x:** Use \`jakarta.persistence\` imports and see [Hibernate 6.x modern features](/tutorial/hibernate-modern-features) for \`@JdbcTypeCode\`, encryption with \`@Convert\`, and Session API updates.
+
 ---
 
 ## Basic Entity Mapping
@@ -348,9 +350,9 @@ private List<Order> orders;
 
 ## Cascade Operations
 
-### @Cascade
+### CascadeType (JPA)
 
-Defines which operations cascade to related entities.
+Defines which operations cascade to related entities (\`cascade\` on relationship annotations — not a separate \`@Cascade\` annotation in standard JPA).
 
 \`\`\`java
 @OneToMany(cascade = CascadeType.ALL)
@@ -426,6 +428,18 @@ Master these annotations, and you can map any Java object to any database table!
 
 ---
 
+## Sensitive data: encrypt with @Convert (not a core @Encrypted)
+
+JPA does not define an encryption annotation. With Hibernate 6, encrypt fields using **\`@Convert\`** and an **\`AttributeConverter\`** (see the full example in [Hibernate 6.x modern features](/tutorial/hibernate-modern-features)).
+
+\`\`\`java
+@Convert(converter = AesStringConverter.class)
+@Column(name = "ssn_encrypted", length = 512)
+private String ssn;
+\`\`\`
+
+---
+
 ## Test Your Knowledge
 
 Mastered Hibernate Mapping? Test your skills with our comprehensive [Hibernate MCQ Exam](/hibernate-mcq) covering Entity mapping, relationships, annotations, and all Hibernate topics!
@@ -491,7 +505,7 @@ Mastered Hibernate Mapping? Test your skills with our comprehensive [Hibernate M
 **Detailed Explanation:** A strong Hibernate mapping mindset combines correctness, maintainability, and performance. Correctness means explicit entity and table contracts, safe ID strategy, and constraints aligned with business rules. Maintainability means readable enums, sensible value objects, and minimal reliance on hidden defaults. Performance means thoughtful fetch plans, controlled cascades, and avoiding accidental large graph loading. In interviews, summarize that ORM is not magic; mapping choices define SQL shape, transaction behavior, and data integrity under real traffic. Mention concrete practices: prefer string enum mapping, default to lazy loading, design ownership carefully, and validate schema continuously. If you present mapping as an architecture concern rather than a syntax checklist, interviewers see that you can build systems that remain stable as requirements and data volume grow.
 `,
   code: `// Hibernate Mapping Example
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;

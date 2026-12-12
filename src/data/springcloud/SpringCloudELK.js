@@ -9,6 +9,8 @@ In microservices, logs are scattered across multiple services. Finding logs for 
 
 Let me explain what ELK Stack is and how to use it for centralized logging.
 
+Pair logs with **Micrometer trace/span IDs** (Boot 3) for request correlation — see [Distributed Tracing](/tutorial/spring-cloud-distributed-tracing) and [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## Why Centralized Logging is Needed

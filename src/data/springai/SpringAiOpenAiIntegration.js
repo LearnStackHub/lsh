@@ -140,7 +140,7 @@ Start the app, then hit your endpoint with cURL or Postman (examples below). If 
 
 ## Maven Setup
 
-Use Spring Boot 3.x and Spring AI 1.0.x. Check [spring.io/projects/spring-ai](https://spring.io/projects/spring-ai) for the latest BOM version before production — Spring AI releases frequently.
+Use **Spring Boot 3.4.x** and **Spring AI 1.1.x** (see [modern stack](/springai/modern-stack)). Check [spring.io/projects/spring-ai](https://spring.io/projects/spring-ai) for the latest BOM before production.
 
 \`\`\`xml
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -160,8 +160,8 @@ Use Spring Boot 3.x and Spring AI 1.0.x. Check [spring.io/projects/spring-ai](ht
     <version>0.0.1-SNAPSHOT</version>
 
     <properties>
-        <java.version>17</java.version>
-        <spring-ai.version>1.0.0</spring-ai.version>
+        <java.version>21</java.version>
+        <spring-ai.version>1.1.0</spring-ai.version>
     </properties>
 
     <dependencyManagement>
@@ -422,8 +422,8 @@ spring-ai-course-tutor
     <name>spring-ai-course-tutor</name>
 
     <properties>
-        <java.version>17</java.version>
-        <spring-ai.version>1.0.0</spring-ai.version>
+        <java.version>21</java.version>
+        <spring-ai.version>1.1.0</spring-ai.version>
     </properties>
 
     <dependencyManagement>

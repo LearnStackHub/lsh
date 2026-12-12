@@ -7,6 +7,8 @@ const hibernateLocking = {
 
 When multiple users access the same data simultaneously, you need a way to prevent conflicts. This is where **locking** comes in. Hibernate provides powerful locking mechanisms that JDBC doesn't offer out of the box.
 
+**Hibernate 6.x:** For entities loaded in the current session, modify fields and **commit** — you do not need deprecated \`session.update()\`. Version checks run on flush/commit when \`@Version\` is present. See [Hibernate 6.x modern features](/tutorial/hibernate-modern-features).
+
 ---
 
 ## Real-Time Scenarios: Why Locking is Critical
@@ -153,7 +155,7 @@ public class Product {
 // Usage - Hibernate handles everything
 Product product = session.get(Product.class, 1L);
 product.setPrice(90.0);
-session.update(product); // Hibernate checks version automatically
+// managed entity — commit flushes changes (update() deprecated); // Hibernate checks version automatically
 \`\`\`
 
 **Benefits:**
@@ -229,7 +231,7 @@ WHERE id = 1 AND version = 5
 try {
     Product product = session.get(Product.class, 1L);
     product.setPrice(90.0);
-    session.update(product);
+    // managed entity — commit flushes changes (update() deprecated);
     tx.commit();
 } catch (OptimisticLockException e) {
     // Someone else modified the product
@@ -305,7 +307,7 @@ Product product = session.get(Product.class, 1L,
 // Now this row is locked in database
 // Other transactions must wait
 product.setPrice(90.0);
-session.update(product);
+// managed entity — commit flushes changes (update() deprecated);
 
 tx.commit(); // Lock released
 session.close();
@@ -366,11 +368,11 @@ String hql = "FROM Product WHERE id = :id";
 Query<Product> query = session.createQuery(hql, Product.class);
 query.setParameter("id", 1L);
 query.setLockMode(LockModeType.OPTIMISTIC);
-Product product = query.uniqueResult();
+Product product = query.getSingleResult();
 
 // Pessimistic lock
 query.setLockMode(LockModeType.PESSIMISTIC_WRITE);
-Product product = query.uniqueResult();
+Product product = query.getSingleResult();
 \`\`\`
 
 ---
@@ -421,7 +423,7 @@ public class ProductService {
             // 1. Checks version matches
             // 2. Updates with version increment
             // 3. Throws exception if version mismatch
-            session.update(product);
+            // managed entity — commit flushes changes (update() deprecated);
             
             tx.commit();
             System.out.println("Price updated successfully");
@@ -458,7 +460,7 @@ public class ProductService {
             
             // Safe to update - row is locked
             product.setPrice(newPrice);
-            session.update(product);
+            // managed entity — commit flushes changes (update() deprecated);
             
             tx.commit();
             
@@ -608,7 +610,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.LockMode;
 import org.hibernate.OptimisticLockException;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 // Entity with Optimistic Locking
 @Entity
@@ -678,7 +680,7 @@ public class OptimisticLockingDemo {
             // 1. Checks version in WHERE clause
             // 2. Increments version on update
             // 3. Throws OptimisticLockException if version mismatch
-            session.update(product);
+            // managed entity — commit flushes changes (update() deprecated);
             
             tx.commit();
             System.out.println("Update successful! New version: " + product.getVersion());
@@ -719,7 +721,7 @@ public class PessimisticLockingDemo {
             
             // Safe to update - row is locked in database
             product.setPrice(newPrice);
-            session.update(product);
+            // managed entity — commit flushes changes (update() deprecated);
             
             tx.commit(); // Lock released
             System.out.println("Update successful");
@@ -804,7 +806,7 @@ class JDBCLockingExample {
         
         Product product = session.get(Product.class, productId);
         product.setPrice(newPrice);
-        session.update(product); // Hibernate handles version check automatically
+        // managed entity — commit flushes changes (update() deprecated); // Hibernate handles version check automatically
         
         tx.commit();
         session.close();

@@ -62,7 +62,7 @@ JDK (what you install)
 
 ## Step 1: Download JDK
 
-There are multiple trusted places to download Java from. Use an official or widely trusted JDK provider, then pick the version your teacher, project, or company asks for. If no version is specified, use an LTS version such as Java 17 or Java 21.
+There are multiple trusted places to download Java from. Use an official or widely trusted JDK provider, then pick the version your teacher, project, or company asks for. If no version is specified in 2026, use an **LTS** JDK such as **Java 21** or **Java 25** (many teams still standardize on **Java 17**).
 
 | Download Option | Official Link | When It Fits |
 |---|---|---|
@@ -78,12 +78,12 @@ There are multiple trusted places to download Java from. Use an official or wide
 
 When you land on the page:
 - It auto-detects your OS (Windows/Mac/Linux) — usually correct
-- Select **Java 17** or **Java 21** (these are the latest stable versions)
+- Select **Java 21** or **Java 25** (current LTS lines in 2026), or **Java 17** if your course requires it
 - Click **"Latest LTS Release"** → Download
 
 > **LTS means Long Term Support** — it gets security updates for years. Always pick LTS for learning and real projects.
 
-> **Version note:** Avoid Java 8 or older versions for a new learning setup unless your teacher or company specifically asks for it. For modern learning, Java 17 or Java 21 LTS is usually expected.
+> **Version note:** Avoid Java 8 for a *new* learning setup unless your teacher or company requires legacy code. **Spring Boot 3.x** needs **Java 17+**; **21** and **25** are common in new backend projects.
 
 If you use Oracle, Adoptium, Microsoft OpenJDK, or Amazon Corretto, download the installer for your operating system. If you use \`jdk.java.net\`, check whether the build is GA, early-access, or archive before installing.
 
@@ -95,7 +95,7 @@ If you use Oracle, Adoptium, Microsoft OpenJDK, or Amazon Corretto, download the
 1. Open the downloaded **.msi** file (double-click it)
 2. Click **Next → Next → Install** (defaults are fine)
 3. When done, note the install path — usually something like:
-   \`C:\\Program Files\\Java\\jdk-17\` or your selected provider's JDK folder
+   e.g. \`C:\\Program Files\\Java\\jdk-21\` or your provider's JDK folder (\`jdk-25\`, Temurin, etc.)
 
 ### On macOS:
 1. Open the **.pkg** file
@@ -133,7 +133,7 @@ Windows users need to tell the system "hey, Java lives here!" This is called set
 **Also create JAVA_HOME:** this points development tools to the JDK folder, while PATH lets your terminal run commands like \`java\` and \`javac\` from any project folder.
 1. Under "System variables" → click **New**
 2. Variable name: \`JAVA_HOME\`
-3. Variable value: your JDK folder, for example \`C:\\Program Files\\Java\\jdk-17\`
+3. Variable value: your JDK folder, for example \`C:\\Program Files\\Java\\jdk-21\`
 4. Click **OK**
 
 > **Not sure of your exact path?** Open File Explorer and check common install folders like \`C:\\Program Files\\Java\`, \`C:\\Program Files\\Eclipse Adoptium\`, \`C:\\Program Files\\Microsoft\`, or your selected provider's JDK folder.
@@ -158,9 +158,9 @@ java -version
 
 You should see something like:
 \`\`\`
-openjdk version "17.0.9" 2023-10-17
-OpenJDK Runtime Environment Temurin-17.0.9+9 (build 17.0.9+9)
-OpenJDK 64-Bit Server VM Temurin-17.0.9+9 (build 17.0.9+9, mixed mode)
+openjdk version "21.0.5" 2024-10-15
+OpenJDK Runtime Environment Temurin-21.0.5+11 (build 21.0.5+11-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sharing)
 \`\`\`
 
 ![Terminal showing java -version output](terminalVerify)
@@ -402,7 +402,7 @@ public class EnvironmentCheck {
         if (majorVersion >= 17) {
             System.out.println("   Status  : Great! Java " + majorVersion + " is modern and supported.");
         } else {
-            System.out.println("   Warning : Java " + majorVersion + " is older. Consider upgrading to Java 17+.");
+            System.out.println("   Warning : Java " + majorVersion + " is older. Consider upgrading to Java 21+ LTS for new learning.");
         }
         System.out.println();
 

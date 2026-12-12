@@ -444,7 +444,7 @@ This automatically caches results of all getter methods!
     <dependency>
         <groupId>org.springframework</groupId>
         <artifactId>spring-aop</artifactId>
-        <version>5.3.21</version>
+        <version>6.2.5</version><!-- Spring Framework 6.x — use with Spring Boot 3 / Java 17+ -->
     </dependency>
     
     <!-- AspectJ Weaver -->

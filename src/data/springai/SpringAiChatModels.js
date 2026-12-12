@@ -23,6 +23,8 @@ const topic = makeSpringAiTopic(
 
 Every AI chat feature you build — tutor bot, support desk, FAQ — goes through a **chat model**. In Spring AI, you almost always use \`ChatClient\`. It is the friendly API on top of the lower-level \`ChatModel\`.
 
+**Stack:** Spring AI **1.1.x** on **Boot 3.4+** — [modern stack](/springai/modern-stack). Local dev: [Ollama](/springai/ollama). Cloud: [OpenAI](/springai/openai-integration).
+
 If the OpenAI integration module gave you a working endpoint, this module explains what is happening inside that call.
 
 ## Message Types

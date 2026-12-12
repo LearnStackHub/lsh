@@ -9,6 +9,8 @@ Testing is not optional. It's how you know your code works. Spring Boot makes te
 
 Let me show you how to write proper tests for your Spring Boot application.
 
+**Spring Boot 3:** \`spring-boot-starter-test\` includes JUnit 5, Mockito, AssertJ, and MockMvc. Use **Java 17+**. [Modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## Why Testing is Important

@@ -19,6 +19,8 @@ HQL (Hibernate Query Language) is Hibernate's object-oriented query language. In
 
 HQL is **case-sensitive** for entity names and properties, but **case-insensitive** for keywords.
 
+**Hibernate 6.x query API:** Use typed \`session.createQuery(hql, Entity.class)\` and prefer **\`getResultList()\`** / **\`getSingleResult()\`** (legacy \`list()\` and \`uniqueResult()\` are deprecated). The legacy Hibernate **Criteria API** (\`createCriteria\`) was **removed** — use **JPA Criteria** (\`CriteriaBuilder\`) or HQL.
+
 ---
 
 ## Basic HQL Syntax
@@ -28,7 +30,7 @@ HQL is **case-sensitive** for entity names and properties, but **case-insensitiv
 \`\`\`java
 String hql = "FROM User";
 Query<User> query = session.createQuery(hql, User.class);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ### SELECT with WHERE Clause
@@ -37,7 +39,7 @@ List<User> users = query.list();
 String hql = "FROM User WHERE age > :age";
 Query<User> query = session.createQuery(hql, User.class);
 query.setParameter("age", 25);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ### SELECT Specific Properties
@@ -45,7 +47,7 @@ List<User> users = query.list();
 \`\`\`java
 String hql = "SELECT name, email FROM User";
 Query<Object[]> query = session.createQuery(hql);
-List<Object[]> results = query.list();
+List<Object[]> results = query.getResultList();
 for (Object[] row : results) {
     String name = (String) row[0];
     String email = (String) row[1];
@@ -69,7 +71,7 @@ Query<Product> query = session.createQuery(hql, Product.class);
 query.setParameter("searchTerm", "%laptop%");
 query.setParameter("maxPrice", 1000.0);
 query.setMaxResults(20); // Show top 20 results
-List<Product> products = query.list();
+List<Product> products = query.getResultList();
 // Returns: All laptops under $1000, sorted by best rating
 \`\`\`
 
@@ -94,7 +96,7 @@ Query<Post> query = session.createQuery(hql, Post.class);
 query.setParameter("currentUser", currentUser);
 query.setFirstResult(0); // Start from first post
 query.setMaxResults(10); // Load 10 posts at a time
-List<Post> feedPosts = query.list();
+List<Post> feedPosts = query.getResultList();
 // Returns: Latest 10 posts from you and your friends
 \`\`\`
 
@@ -119,7 +121,7 @@ Query<TransactionRecord> query = session.createQuery(hql, TransactionRecord.clas
 query.setParameter("account", userAccount);
 query.setParameter("startDate", LocalDate.now().minusDays(30));
 query.setParameter("minAmount", 100.0);
-List<TransactionRecord> transactions = query.list();
+List<TransactionRecord> transactions = query.getResultList();
 // Returns: All transactions >= $100 in last 30 days
 \`\`\`
 
@@ -142,7 +144,7 @@ String hql = "SELECT DISTINCT p FROM Patient p " +
 Query<Patient> query = session.createQuery(hql, Patient.class);
 query.setParameter("condition", "%diabetes%");
 query.setParameter("startDate", LocalDate.now().minusYears(1));
-List<Patient> patients = query.list();
+List<Patient> patients = query.getResultList();
 // Returns: All diabetic patients seen in last year
 \`\`\`
 
@@ -167,7 +169,7 @@ String hql = "FROM MenuItem m " +
 Query<MenuItem> query = session.createQuery(hql, MenuItem.class);
 query.setParameter("restaurant", selectedRestaurant);
 query.setParameter("maxPrice", 500.0);
-List<MenuItem> menuItems = query.list();
+List<MenuItem> menuItems = query.getResultList();
 // Returns: Available vegetarian dishes under $500, sorted by popularity
 \`\`\`
 
@@ -188,7 +190,7 @@ Query<Product> query = session.createQuery(hql, Product.class);
 query.setParameter("name", "%laptop%");
 query.setParameter("minPrice", 500.0);
 query.setParameter("maxPrice", 2000.0);
-List<Product> products = query.list();
+List<Product> products = query.getResultList();
 \`\`\`
 
 ---
@@ -202,7 +204,7 @@ String hql = "FROM User WHERE name = ? AND age > ?";
 Query<User> query = session.createQuery(hql, User.class);
 query.setParameter(0, " Dattu");
 query.setParameter(1, 25);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 **Note:** Named parameters are preferred for readability.
@@ -216,7 +218,7 @@ List<User> users = query.list();
 \`\`\`java
 String hql = "FROM User ORDER BY name ASC";
 Query<User> query = session.createQuery(hql, User.class);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ### GROUP BY
@@ -224,7 +226,7 @@ List<User> users = query.list();
 \`\`\`java
 String hql = "SELECT department, COUNT(*) FROM Employee GROUP BY department";
 Query<Object[]> query = session.createQuery(hql);
-List<Object[]> results = query.list();
+List<Object[]> results = query.getResultList();
 \`\`\`
 
 ### Aggregate Functions
@@ -232,7 +234,7 @@ List<Object[]> results = query.list();
 \`\`\`java
 String hql = "SELECT AVG(salary), MAX(salary), MIN(salary) FROM Employee";
 Query<Object[]> query = session.createQuery(hql);
-Object[] result = query.uniqueResult();
+Object[] result = query.getSingleResult();
 \`\`\`
 
 ---
@@ -247,7 +249,7 @@ HQL automatically joins based on relationships.
 String hql = "FROM Order o WHERE o.customer.name = :name";
 Query<Order> query = session.createQuery(hql, Order.class);
 query.setParameter("name", " Dattu");
-List<Order> orders = query.list();
+List<Order> orders = query.getResultList();
 \`\`\`
 
 ### Explicit Join
@@ -256,7 +258,7 @@ List<Order> orders = query.list();
 String hql = "SELECT o FROM Order o JOIN o.customer c WHERE c.name = :name";
 Query<Order> query = session.createQuery(hql, Order.class);
 query.setParameter("name", " Dattu");
-List<Order> orders = query.list();
+List<Order> orders = query.getResultList();
 \`\`\`
 
 ### LEFT JOIN
@@ -264,7 +266,7 @@ List<Order> orders = query.list();
 \`\`\`java
 String hql = "SELECT u FROM User u LEFT JOIN u.orders o";
 Query<User> query = session.createQuery(hql, User.class);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ---
@@ -274,7 +276,7 @@ List<User> users = query.list();
 \`\`\`java
 String hql = "FROM User u WHERE u.age > (SELECT AVG(u2.age) FROM User u2)";
 Query<User> query = session.createQuery(hql, User.class);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ---
@@ -288,7 +290,7 @@ String hql = "FROM User ORDER BY name";
 Query<User> query = session.createQuery(hql, User.class);
 query.setFirstResult(0);  // Start from index 0
 query.setMaxResults(10);  // Return 10 results
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ---
@@ -335,7 +337,7 @@ public class User {
 \`\`\`java
 Query<User> query = session.createNamedQuery("User.findByAge", User.class);
 query.setParameter("age", 25);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ---
@@ -351,7 +353,7 @@ public List<User> findUsersByDepartment(String department) {
         String hql = "FROM User u WHERE u.department.name = :deptName";
         Query<User> query = session.createQuery(hql, User.class);
         query.setParameter("deptName", department);
-        return query.list();
+        return query.getResultList();
     } finally {
         session.close();
     }
@@ -366,7 +368,7 @@ public Map<String, Object> getUserStatistics() {
     try {
         String hql = "SELECT COUNT(*), AVG(age), MAX(age), MIN(age) FROM User";
         Query<Object[]> query = session.createQuery(hql);
-        Object[] result = query.uniqueResult();
+        Object[] result = query.getSingleResult();
         
         Map<String, Object> stats = new HashMap<>();
         stats.put("total", result[0]);
@@ -390,7 +392,7 @@ public List<User> getUsers(int page, int pageSize) {
         Query<User> query = session.createQuery(hql, User.class);
         query.setFirstResult(page * pageSize);
         query.setMaxResults(pageSize);
-        return query.list();
+        return query.getResultList();
     } finally {
         session.close();
     }
@@ -417,6 +419,15 @@ public List<User> getUsers(int page, int pageSize) {
 3. **Avoid SELECT *** - Select only needed properties
 4. **Use pagination** - For large result sets
 5. **Cache queries** - For frequently used queries
+
+---
+
+## Hibernate 6 result methods
+
+| Legacy (deprecated) | Hibernate 6 / JPA |
+|--------|-------------------|
+| \`query.list()\` | \`query.getResultList()\` |
+| \`query.uniqueResult()\` | \`query.getSingleResult()\` (or \`getResultList()\` + check size) |
 
 ---
 
@@ -451,7 +462,7 @@ String hql = "SELECT u FROM User u JOIN u.orders o " +
              "GROUP BY u.id HAVING COUNT(o) > 5 " +
              "ORDER BY COUNT(o) DESC";
 Query<User> query = session.createQuery(hql, User.class);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ---
@@ -505,7 +516,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -558,7 +569,7 @@ public class HQLExamples {
         try {
             String hql = "FROM Customer";
             Query<Customer> query = session.createQuery(hql, Customer.class);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -571,7 +582,7 @@ public class HQLExamples {
             String hql = "FROM Customer WHERE age > :age";
             Query<Customer> query = session.createQuery(hql, Customer.class);
             query.setParameter("age", minAge);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -583,7 +594,7 @@ public class HQLExamples {
         try {
             Query<Order> query = session.createNamedQuery("Order.findByCustomer", Order.class);
             query.setParameter("customerName", customerName);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -595,7 +606,7 @@ public class HQLExamples {
         try {
             String hql = "SELECT COUNT(*), AVG(age), MAX(age), MIN(age) FROM Customer";
             Query<Object[]> query = session.createQuery(hql);
-            Object[] result = query.uniqueResult();
+            Object[] result = query.getSingleResult();
             
             Map<String, Object> stats = new HashMap<>();
             stats.put("total", result[0]);
@@ -616,7 +627,7 @@ public class HQLExamples {
             Query<Customer> query = session.createQuery(hql, Customer.class);
             query.setFirstResult(page * pageSize);
             query.setMaxResults(pageSize);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -629,7 +640,7 @@ public class HQLExamples {
             String hql = "SELECT o FROM Order o JOIN o.customer c WHERE c.age > :age";
             Query<Order> query = session.createQuery(hql, Order.class);
             query.setParameter("age", 25);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }

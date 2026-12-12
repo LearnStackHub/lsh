@@ -136,7 +136,7 @@ Replace the content with:
 - **Jakarta Persistence:** \`3.1.0\` (Hibernate 6.x uses Jakarta, not javax)
 - **SLF4J:** \`2.0.9\` (latest)
 
-**Note:** Hibernate 6.x uses **Jakarta Persistence API** instead of **javax.persistence**. This is important!
+**Note:** Hibernate 6.x uses **Jakarta Persistence API** (\`jakarta.persistence\`) instead of legacy **\`javax.persistence\`**. This is important!
 
 ---
 
@@ -339,7 +339,7 @@ public class Employee {
 }
 \`\`\`
 
-**Important:** Hibernate 6.x uses \`jakarta.persistence\` instead of \`javax.persistence\`!
+**Important:** Hibernate 6.x uses \`jakarta.persistence\` instead of \`jakarta.persistence\`!
 
 ---
 
@@ -426,7 +426,7 @@ public class HibernateMain {
             // READ - Retrieve all employees
             System.out.println("\\n=== Reading All Employees ===");
             transaction = session.beginTransaction();
-            List<Employee> employees = session.createQuery("FROM Employee", Employee.class).list();
+            List<Employee> employees = session.createQuery("FROM Employee", Employee.class).getResultList();
             for (Employee emp : employees) {
                 System.out.println(emp);
             }
@@ -456,7 +456,7 @@ public class HibernateMain {
             // Final list
             System.out.println("\\n=== Final Employee List ===");
             transaction = session.beginTransaction();
-            employees = session.createQuery("FROM Employee", Employee.class).list();
+            employees = session.createQuery("FROM Employee", Employee.class).getResultList();
             for (Employee e : employees) {
                 System.out.println(e);
             }
@@ -520,7 +520,7 @@ mvn clean compile exec:java -Dexec.mainClass="com.example.HibernateMain"
 
 **Solution:**
 - Add Jakarta Persistence API dependency in \`pom.xml\`
-- Use \`jakarta.persistence\` imports (not \`javax.persistence\`)
+- Use \`jakarta.persistence\` imports (not \`jakarta.persistence\`)
 - This is required for Hibernate 6.x
 
 ### Issue 2: NoSuchMethodError with Hibernate 6.x
@@ -747,7 +747,7 @@ HibernateExample/
 /*
 package com.example;
 
-import jakarta.persistence.*;  // Not javax.persistence!
+import jakarta.persistence.*;  // Not jakarta.persistence!
 
 @Entity
 @Table(name = "employees")
@@ -779,7 +779,7 @@ Maven:    mvn clean compile exec:java -Dexec.mainClass="com.example.HibernateMai
 
 // 7. KEY DIFFERENCES (Hibernate 6.x)
 /*
-- Uses jakarta.persistence (not javax.persistence)
+- Uses jakarta.persistence (not jakarta.persistence)
 - Methods: persist(), merge(), remove() (not save(), update(), delete())
 - Requires Jakarta Persistence API dependency
 - Latest version: 6.4.4.Final

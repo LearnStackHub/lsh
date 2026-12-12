@@ -7,6 +7,8 @@ const hibernateRelationships = {
 
 In real applications, entities are connected. Users have orders, orders have items, products belong to categories. Understanding relationships is crucial for building proper data models.
 
+**Hibernate 6.x:** Relationship annotations remain **Jakarta Persistence** (\`jakarta.persistence\`). Use \`session.persist\` / \`merge\` / \`remove\` with cascades. Optional soft-delete filters: **\`@SQLRestriction\`** on entities (replaces legacy \`@Where\`). Details: [modern features](/tutorial/hibernate-modern-features).
+
 ---
 
 ## Types of Relationships
@@ -86,7 +88,7 @@ profile.setLastName("Doe");
 profile.setPhone("123-456-7890");
 
 user.setProfile(profile);
-session.save(user); // Profile is saved automatically (cascade)
+session.persist(user); // Profile is saved automatically (cascade)
 
 // Load user with profile
 User loadedUser = session.get(User.class, 1L);
@@ -210,7 +212,7 @@ BigDecimal total = order.getItems().stream()
     .reduce(BigDecimal.ZERO, BigDecimal::add);
 order.setTotalAmount(total);
 
-session.save(order); // Items saved automatically (cascade)
+session.persist(order); // Items saved automatically (cascade)
 \`\`\`
 
 ---
@@ -289,10 +291,10 @@ student1.enrollInCourse(course1);
 student1.enrollInCourse(course2);
 student2.enrollInCourse(course1);
 
-session.save(student1);
-session.save(student2);
-session.save(course1);
-session.save(course2);
+session.persist(student1);
+session.persist(student2);
+session.persist(course1);
+session.persist(course2);
 
 // Query: Get all courses for a student
 Student student = session.get(Student.class, 1L);
@@ -463,7 +465,7 @@ private List<OrderItem> items;
 
 // When you save Order, items are saved automatically
 order.getItems().add(item);
-session.save(order); // Item saved automatically
+session.persist(order); // Item saved automatically
 \`\`\`
 
 **Cascade Types:**
@@ -582,7 +584,7 @@ This ensures orders can exist independently, items are deleted with orders, and 
 **Answer:** Correct relationship modeling needs clear ownership, controlled fetch, and lifecycle-safe cascade strategy to avoid data and performance issues.
 `,
   code: `// Hibernate Relationships - Real-World Examples
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -755,7 +757,7 @@ public class RelationshipExamples {
         }
         
         order.setTotalAmount(total);
-        session.save(order); // Items saved automatically (cascade)
+        session.persist(order); // Items saved automatically (cascade)
         
         tx.commit();
         session.close();

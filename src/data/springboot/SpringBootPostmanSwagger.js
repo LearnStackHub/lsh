@@ -9,6 +9,8 @@ When you build REST APIs, you need two things: a way to test them and documentat
 
 Let me explain what these tools are and how to use them with your Spring Boot applications.
 
+**OpenAPI on Boot 3:** use **springdoc-openapi** (Swagger UI) — compatible with Jakarta and Spring MVC 6. Legacy Springfox does not support Boot 3.
+
 ---
 
 ## What is Postman?

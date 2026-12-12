@@ -7,6 +7,8 @@ const hibernateArchitecture = {
 
 Hibernate has a well-designed architecture with multiple layers working together. Understanding this architecture helps you use Hibernate more effectively and debug issues when they arise.
 
+**Hibernate 6.x:** Native apps use **Jakarta Persistence** (\`jakarta.persistence\`), \`Session.persist\` / \`merge\` / \`remove\`, and the stack described in [Hibernate 6.x modern features](/tutorial/hibernate-modern-features).
+
 ---
 
 ## Hibernate Architecture Overview
@@ -123,7 +125,7 @@ Transaction interface manages database transactions. It's optional but recommend
 Transaction tx = session.beginTransaction();
 try {
     // Perform operations
-    session.save(user);
+    session.persist(user);
     tx.commit();
 } catch (Exception e) {
     tx.rollback();
@@ -181,7 +183,7 @@ User user = new User(" Dattu", " Dattu@example.com");
 Object is associated with a session and has a database representation.
 
 \`\`\`java
-session.save(user);
+session.persist(user);
 // user is now in persistent state
 \`\`\`
 
@@ -197,7 +199,7 @@ session.close();
 Object is scheduled for deletion from the database.
 
 \`\`\`java
-session.delete(user);
+session.remove(user);
 // user is in removed state
 \`\`\`
 
@@ -249,7 +251,7 @@ Second-level cache is shared across all sessions in a SessionFactory. It's optio
 Hibernate uses connection pooling to manage database connections efficiently.
 
 **Default:** Hibernate uses a simple connection pool
-**Better:** Use a production-ready pool like HikariCP, C3P0, or DBCP
+**Better:** Use a production-ready pool like **HikariCP** (recommended in Hibernate 6). C3P0/legacy pools are maintenance-only.
 
 **Configuration:**
 \`\`\`xml
@@ -268,7 +270,7 @@ Hibernate uses connection pooling to manage database connections efficiently.
 Here's what happens when you execute a query:
 
 \`\`\`java
-List<User> users = session.createQuery("FROM User", User.class).list();
+List<User> users = session.createQuery("FROM User", User.class).getResultList();
 \`\`\`
 
 **Flow:**
@@ -296,7 +298,7 @@ Different databases have different SQL syntax:
 **Configuration:**
 \`\`\`xml
 <property name="hibernate.dialect">
-    org.hibernate.dialect.MySQL8Dialect
+    org.hibernate.dialect.MySQLDialect
 </property>
 \`\`\`
 
@@ -380,7 +382,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "products")
@@ -432,7 +434,7 @@ public class ArchitectureDemo {
         Transaction tx = session.beginTransaction();
         
         // 2. Persistent state - saved to database, managed by session
-        session.save(product);
+        session.persist(product);
         System.out.println("State: Persistent, ID: " + product.getId());
         
         // 3. First-level cache demonstration
@@ -449,7 +451,7 @@ public class ArchitectureDemo {
         // 5. Reattach to new session
         Session newSession = sessionFactory.openSession();
         Transaction tx2 = newSession.beginTransaction();
-        newSession.update(product); // Reattach
+        newSession.merge(product); // Reattach detached instance (Hibernate 6)
         System.out.println("State: Persistent again");
         tx2.commit();
         newSession.close();

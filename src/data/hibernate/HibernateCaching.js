@@ -7,6 +7,8 @@ const hibernateCaching = {
 
 Caching is one of Hibernate's most powerful features for improving performance. Understanding caching is crucial for building high-performance applications that can handle thousands of concurrent users.
 
+**Hibernate 6.x:** Configure second-level cache with **\`hibernate-jcache\`** and \`JCacheRegionFactory\` (not legacy EhCache 2). See [Hibernate 6.x modern features](/tutorial/hibernate-modern-features).
+
 ---
 
 ## Why Caching Matters
@@ -129,10 +131,11 @@ Second-level cache is **shared across all sessions** in a SessionFactory. It per
 **Maven:**
 \`\`\`xml
 <dependency>
-    <groupId>org.hibernate</groupId>
-    <artifactId>hibernate-ehcache</artifactId>
-    <version>5.6.15.Final</version>
+    <groupId>org.hibernate.orm</groupId>
+    <artifactId>hibernate-jcache</artifactId>
+    <version>6.4.4.Final</version>
 </dependency>
+<!-- Plus a JCache provider, e.g. Ehcache 3.x -->
 \`\`\`
 
 #### Step 2: Configure in hibernate.cfg.xml
@@ -140,7 +143,7 @@ Second-level cache is **shared across all sessions** in a SessionFactory. It per
 \`\`\`xml
 <property name="hibernate.cache.use_second_level_cache">true</property>
 <property name="hibernate.cache.region.factory_class">
-    org.hibernate.cache.ehcache.EhCacheRegionFactory
+    org.hibernate.cache.jcache.internal.JCacheRegionFactory
 </property>
 <property name="hibernate.cache.use_query_cache">true</property>
 \`\`\`
@@ -281,13 +284,13 @@ String hql = "FROM Product WHERE category = :category";
 Query<Product> query = session.createQuery(hql, Product.class);
 query.setParameter("category", "Electronics");
 query.setCacheable(true); // Enable query cache
-List<Product> products = query.list(); // First call - database query
+List<Product> products = query.getResultList(); // First call - database query
 
 // Same query, same parameters - returns from cache
 query = session.createQuery(hql, Product.class);
 query.setParameter("category", "Electronics");
 query.setCacheable(true);
-List<Product> cachedProducts = query.list(); // From cache!
+List<Product> cachedProducts = query.getResultList(); // From cache!
 \`\`\`
 
 ### Real-World Example: Product Search
@@ -305,7 +308,7 @@ public List<Product> searchProducts(String keyword) {
     Query<Product> query = session.createQuery(hql, Product.class);
     query.setParameter("keyword", "%" + keyword + "%");
     query.setCacheable(true); // Cache this query
-    return query.list();
+    return query.getResultList();
 }
 \`\`\`
 
@@ -365,7 +368,7 @@ public class ProductService {
             Query<Product> query = session.createQuery(hql, Product.class);
             query.setParameter("category", category);
             query.setCacheable(true); // Enable query cache
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -379,7 +382,7 @@ public class ProductService {
             Query<Product> query = session.createQuery(hql, Product.class);
             query.setMaxResults(10);
             query.setCacheable(true);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -424,7 +427,7 @@ When you update an entity, Hibernate automatically invalidates the cache:
 \`\`\`java
 Product product = session.get(Product.class, 1L);
 product.setPrice(99.99);
-session.update(product);
+// managed entity — commit flushes changes (update() deprecated);
 // Cache is automatically invalidated
 \`\`\`
 
@@ -551,7 +554,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Statistics;
 import org.hibernate.query.Query;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 
 // Entity with Second-Level Cache
@@ -668,14 +671,14 @@ public class QueryCacheDemo {
         Query<Product> query1 = session.createQuery(hql, Product.class);
         query1.setParameter("category", "Electronics");
         query1.setCacheable(true); // Enable query cache
-        List<Product> products1 = query1.list();
+        List<Product> products1 = query1.getResultList();
         // SQL executed
         
         // Same query, same parameters - from query cache
         Query<Product> query2 = session.createQuery(hql, Product.class);
         query2.setParameter("category", "Electronics");
         query2.setCacheable(true);
-        List<Product> products2 = query2.list();
+        List<Product> products2 = query2.getResultList();
         // No SQL! Returned from query cache
         
         session.close();
@@ -706,7 +709,7 @@ public class ProductService {
             Query<Product> query = session.createQuery(hql, Product.class);
             query.setParameter("category", category);
             query.setCacheable(true); // Cache query results
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }
@@ -720,7 +723,7 @@ public class ProductService {
             Query<Product> query = session.createQuery(hql, Product.class);
             query.setMaxResults(limit);
             query.setCacheable(true);
-            return query.list();
+            return query.getResultList();
         } finally {
             session.close();
         }

@@ -9,6 +9,8 @@ When you have multiple instances of the same service running, you need to distri
 
 Let me explain how load balancing works and how to implement it with Spring Cloud.
 
+**Ribbon is retired** — use **Spring Cloud LoadBalancer** (\`spring-cloud-starter-loadbalancer\`) with Eureka or service discovery on **Cloud 2025**. [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## What is Load Balancing?

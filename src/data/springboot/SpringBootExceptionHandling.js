@@ -9,6 +9,8 @@ When something goes wrong in your application, you need to handle it gracefully.
 
 Spring Boot provides excellent support for exception handling. Let me show you how to do it properly.
 
+Examples use **Spring Boot 3** (\`@RestControllerAdvice\`, \`ProblemDetail\` optional in Spring 6.2+ for RFC 7807 responses). [Modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## The Problem with Default Exception Handling

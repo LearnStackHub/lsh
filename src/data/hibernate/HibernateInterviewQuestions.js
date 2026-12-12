@@ -7,6 +7,8 @@ const hibernateInterviewQuestions = {
 
 Master the most commonly asked Hibernate interview questions for Java developers. These questions cover ORM concepts, Session management, relationships, and performance optimization.
 
+Answers reflect **Hibernate 6.x**: Jakarta Persistence, \`persist\`/\`merge\`/\`remove\`, \`getResultList\`, and removal of legacy Criteria API. See [Hibernate 6.x modern features](/tutorial/hibernate-modern-features).
+
 ---
 
 ## Basic Level Questions (Freshers to 1 Year)
@@ -36,7 +38,7 @@ stmt.setString(2, user.getEmail());
 stmt.executeUpdate();
 
 // With Hibernate
-session.save(user);  // Much simpler!
+session.persist(user);  // Much simpler!
 \`\`\`
 
 ---
@@ -78,7 +80,7 @@ if (user == null) {
 }
 
 // load() - returns proxy, throws exception if not found
-User user = session.load(User.class, 1L);  // Proxy created
+User user = session.getReference(User.class, 1L);  // Proxy created
 String name = user.getName();  // Database hit happens here
 \`\`\`
 
@@ -98,9 +100,13 @@ Session manages entity lifecycle states:
 **Example:**
 \`\`\`java
 User user = new User("John");  // Transient
-session.save(user);            // Persistent
+session.persist(user);            // Persistent
 session.close();                // Detached
-session.delete(user);           // Removed
+// Re-open session to remove:
+session = sessionFactory.openSession();
+session.beginTransaction();
+session.remove(session.merge(user));
+session.getTransaction().commit(); // Removed after commit
 \`\`\`
 
 ---
@@ -126,7 +132,7 @@ String sql = "SELECT * FROM users WHERE age > 25";
 // HQL
 String hql = "FROM User WHERE age > 25";
 Query query = session.createQuery(hql);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 ---
@@ -240,7 +246,7 @@ N+1 problem occurs when fetching related entities causes multiple queries.
 
 **Problem:**
 \`\`\`java
-List<User> users = session.createQuery("FROM User").list();
+List<User> users = session.createQuery("FROM User", User.class).getResultList();
 // 1 query for users
 for (User user : users) {
     user.getOrders().size();  // N queries for orders
@@ -251,7 +257,7 @@ for (User user : users) {
 **Solution - Use JOIN FETCH:**
 \`\`\`java
 String hql = "SELECT u FROM User u JOIN FETCH u.orders";
-List<User> users = session.createQuery(hql).list();
+List<User> users = session.createQuery(hql, User.class).getResultList();
 // Only 1 query with JOIN
 \`\`\`
 
@@ -270,7 +276,7 @@ try {
     tx = session.beginTransaction();
     
     User user = new User("John");
-    session.save(user);
+    session.persist(user);
     
     tx.commit();
 } catch (Exception e) {
@@ -292,15 +298,19 @@ try {
 **Answer:**
 Criteria API provides programmatic query building.
 
-**Example:**
+**Example (JPA Criteria — Hibernate 6):**
 \`\`\`java
-Criteria criteria = session.createCriteria(User.class);
-criteria.add(Restrictions.gt("age", 25));
-criteria.add(Restrictions.like("name", "John%"));
-List<User> users = criteria.list();
+CriteriaBuilder cb = session.getCriteriaBuilder();
+CriteriaQuery<User> cq = cb.createQuery(User.class);
+Root<User> root = cq.from(User.class);
+cq.select(root).where(
+    cb.greaterThan(root.get("age"), 25),
+    cb.like(root.get("name"), "John%")
+);
+List<User> users = session.createQuery(cq).getResultList();
 \`\`\`
 
-**Note:** Criteria API is deprecated in Hibernate 5.2+, use JPA Criteria API.
+**Note:** Legacy Hibernate Criteria API (\`createCriteria\`) was **removed in Hibernate 6**. Use **JPA Criteria API** (\`session.getCriteriaBuilder()\`) or HQL.
 
 ---
 
@@ -362,7 +372,7 @@ hibernate.order_updates=true
 \`\`\`java
 for (int i = 0; i < 1000; i++) {
     User user = new User("User" + i);
-    session.save(user);
+    session.persist(user);
     if (i % 20 == 0) {
         session.flush();
         session.clear();
@@ -385,7 +395,7 @@ for (int i = 0; i < 1000; i++) {
 \`\`\`java
 // update() - for detached entities
 User detachedUser = // ... detached entity
-session.update(detachedUser);  // Updates
+// update() deprecated in Hibernate 6 — use merge()
 
 // merge() - safer, works for both
 User mergedUser = session.merge(detachedUser);  // Returns managed entity
@@ -404,7 +414,7 @@ Hibernate uses proxies for lazy loading.
 
 **Example:**
 \`\`\`java
-User user = session.load(User.class, 1L);  // Returns proxy
+User user = session.getReference(User.class, 1L);  // Returns proxy (Hibernate 6)
 // Proxy is created, database not hit yet
 String name = user.getName();  // Database hit happens here
 \`\`\`
@@ -455,15 +465,17 @@ private List<Order> orders;
 
 ---
 
-### Question 19: What is the difference between save(), persist(), and saveOrUpdate()?
+### Question 19: What is the difference between persist(), merge(), and remove() in Hibernate 6?
 
 **Answer:**
 
-| Method | Returns | ID Generation | Detached Entity |
-|--------|---------|---------------|-----------------|
-| \`save()\` | Generated ID | Immediate | Throws exception |
-| \`persist()\` | void | On flush | Throws exception |
-| \`saveOrUpdate()\` | void | If new | Updates if detached |
+| Method | Purpose | Returns | Typical use |
+|--------|---------|---------|-------------|
+| \`persist()\` | Insert new entity | void | New rows |
+| \`merge()\` | Attach detached state | managed copy | Updates / detached graphs |
+| \`remove()\` | Delete entity | void | Deletes |
+
+Legacy \`save()\`, \`update()\`, \`saveOrUpdate()\`, and \`delete()\` are deprecated — use the JPA-style methods above.
 
 ---
 
@@ -482,7 +494,7 @@ Named queries are predefined queries with names.
 // Usage
 Query query = session.getNamedQuery("User.findByAge");
 query.setParameter("age", 25);
-List<User> users = query.list();
+List<User> users = query.getResultList();
 \`\`\`
 
 **Benefits:**
@@ -539,7 +551,7 @@ public class UserService {
     private SessionFactory sessionFactory;
     
     public void saveUser(User user) {
-        sessionFactory.getCurrentSession().save(user);
+        sessionFactory.getCurrentSession().persist(user);
     }
 }
 \`\`\`

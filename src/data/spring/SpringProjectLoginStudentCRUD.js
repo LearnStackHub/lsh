@@ -7,6 +7,8 @@ const springProjectLoginStudentCRUD = {
 
 Let's build a complete Spring MVC application from scratch. We'll create a login system and a student management system with full CRUD operations.
 
+> **Legacy stack (important):** This project uses **Spring Framework 5.3** and **javax.servlet / JSP**. That matches many older deployments but is **not** what you should choose for new work in 2026. For new apps use **[Spring Boot 3.x](/springboot/spring-boot-introduction)** with **Java 17+**, **Jakarta Servlet** (\`jakarta.servlet\`), and **[Spring Boot modern stack](/springboot/spring-boot-modern-stack)**.
+
 ---
 
 ## Project Structure

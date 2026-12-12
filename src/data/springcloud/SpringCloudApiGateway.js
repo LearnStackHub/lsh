@@ -9,6 +9,8 @@ In microservices, clients need to call multiple services. Without a gateway, cli
 
 Let me explain what an API Gateway is and how to use Spring Cloud Gateway.
 
+**Spring Cloud 2025:** use \`spring-cloud-starter-gateway-server-webflux\` with **Boot 3.4+** and BOM **2025.0.x**. [Modern stack](/tutorial/spring-cloud-modern-stack).
+
 ---
 
 ## Why API Gateway is Needed
@@ -102,7 +104,7 @@ Create a new Spring Boot project. Add these dependencies in pom.xml:
 <dependencies>
     <dependency>
         <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-starter-gateway</artifactId>
+        <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.cloud</groupId>

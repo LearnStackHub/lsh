@@ -11,6 +11,15 @@ The Spring Framework was created to address these fundamental problems in enterp
 
 Spring provides dependency injection, aspect-oriented programming, and comprehensive infrastructure support, making Java applications more modular, testable, and maintainable.
 
+### Spring versions in 2026 (read this first)
+
+| Track | When to use |
+|-------|-------------|
+| **[Spring Boot 3.x](/springboot/spring-boot-introduction)** + **Spring Framework 6.x** | **Default for new apps** — REST APIs, microservices, JPA, Security |
+| **Spring Framework 5.3 + javax** (MVC/JSP samples in this course) | **Legacy reference** — understand concepts; do not start greenfield projects here |
+
+**Requirements for Spring Boot 3:** **Java 17+**, **Jakarta** (\`jakarta.persistence\`, \`jakarta.servlet\`, \`jakarta.validation\`), **Hibernate 6** behind JPA. Full stack chart: [Spring Boot 3 modern stack](/springboot/spring-boot-modern-stack).
+
 ---
 
 ## Traditional Java Development Challenges

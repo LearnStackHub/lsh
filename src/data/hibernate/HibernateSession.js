@@ -227,27 +227,13 @@ session.persist(user);
 System.out.println("User ID: " + user.getId());
 \`\`\`
 
-**Note:** \`persist()\` is the JPA standard method (Hibernate 6.x uses this instead of save()).
+**Note:** \`persist()\` returns void (JPA standard). After flush or commit, \`getId()\` usually has the generated value. Legacy \`save()\` is deprecated in Hibernate 6.
+
+See also: [Hibernate 6.x modern features](/tutorial/hibernate-modern-features).
 
 ---
 
-### 2. **persist()** - Alternative to save()
-
-Similar to \`save()\`, but doesn't guarantee immediate ID assignment.
-
-\`\`\`java
-User user = new User("Jane", "jane@example.com");
-session.persist(user);
-\`\`\`
-
-**Difference from save():**
-- \`save()\` returns the generated ID
-- \`persist()\` returns void
-- \`persist()\` is JPA standard
-
----
-
-### 3. **get()** - Load by ID (Eager)
+### 2. **get()** - Load by ID (Eager)
 
 Loads an entity by its ID. Returns \`null\` if not found.
 
@@ -265,44 +251,22 @@ if (user != null) {
 
 ---
 
-### 4. **load()** - Load by ID (Lazy)
+### 4. **getReference()** - Lazy reference (Hibernate 6+)
 
-Creates a proxy object. Database hit happens when you access the object.
+Creates a proxy without loading the row until you access properties. Replaces deprecated \`load()\`.
 
 \`\`\`java
-User user = session.load(User.class, 1L);
+User user = session.getReference(User.class, 1L);
 // No database query yet
-String name = user.getName(); // Database query happens here
+String name = user.getName(); // SELECT runs when property is accessed
 \`\`\`
 
-**Characteristics:**
-- Returns proxy immediately
-- Database query when accessed
-- Throws exception if not found
-
-**Use get() when:** You're not sure if entity exists
-**Use load() when:** You're certain it exists and want lazy loading
+**Use get() when:** You need null if the row is missing
+**Use getReference() when:** You assume the row exists and want a lightweight FK placeholder
 
 ---
 
-### 5. **update()** - Update Detached Entity
-
-Updates a detached entity (re-attaches it to session).
-
-\`\`\`java
-// Entity was loaded in previous session
-User detachedUser = ...; // from previous session
-
-Session newSession = sessionFactory.openSession();
-Transaction tx = newSession.beginTransaction();
-newSession.update(detachedUser); // Re-attach and update
-tx.commit();
-newSession.close();
-\`\`\`
-
----
-
-### 6. **merge()** - Merge Detached Entity
+### 5. **merge()** - Merge Detached Entity (Hibernate 6+)
 
 Merges state of detached entity into persistent entity.
 
@@ -315,39 +279,31 @@ tx.commit();
 newSession.close();
 \`\`\`
 
-**Difference from update():**
-- \`update()\` throws exception if entity already exists in session
-- \`merge()\` handles both new and existing entities
+**Hibernate 6:** Use \`merge()\` instead of deprecated \`update()\` and \`saveOrUpdate()\`. For **managed** entities (loaded in the same session), change fields and \`commit()\` — dirty checking writes updates without calling \`merge()\`.
 
 ---
 
-### 7. **delete()** - Remove Entity
+### 6. **remove()** - Remove Entity (Hibernate 6+)
 
-Deletes an entity from the database.
+Deletes an entity from the database. \`delete()\` is deprecated — use \`remove()\`.
 
 \`\`\`java
 User user = session.get(User.class, 1L);
-session.delete(user);
+session.remove(user);
 \`\`\`
 
-Or delete by ID:
+Or remove a reference by ID:
 
 \`\`\`java
-User user = new User();
-user.setId(1L);
-session.delete(user);
+User user = session.getReference(User.class, 1L);
+session.remove(user);
 \`\`\`
 
 ---
 
-### 8. **saveOrUpdate()** - Save or Update
+**Hibernate 6:** Prefer \`persist()\` for new entities, \`merge()\` for detached graphs, and \`remove()\` for deletes. Legacy \`save()\`, \`update()\`, \`saveOrUpdate()\`, and \`delete()\` are deprecated.
 
-Saves if new, updates if existing.
-
-\`\`\`java
-User user = ...; // could be new or existing
-session.saveOrUpdate(user);
-\`\`\`
+**\`load()\`:** Deprecated in Hibernate 6 — use \`session.getReference(Entity.class, id)\` for lazy references (throws if missing when accessed).
 
 ---
 
@@ -371,7 +327,7 @@ User user = new User(" Dattu", " Dattu@example.com");
 - Changes are tracked
 
 \`\`\`java
-session.save(user);
+session.persist(user);
 // user is now in persistent state
 user.setName(" Dattu Updated"); // Change is tracked
 \`\`\`
@@ -392,7 +348,7 @@ user.setName("Another Name"); // Change is NOT tracked
 - Will be removed from database on commit
 
 \`\`\`java
-session.delete(user);
+session.remove(user);
 // user is in removed state
 \`\`\`
 
@@ -447,7 +403,7 @@ System.out.println(user1 == user2); // true
 Forces Hibernate to synchronize session state with database.
 
 \`\`\`java
-session.save(user);
+session.persist(user);
 session.flush(); // Forces SQL execution
 \`\`\`
 
@@ -469,7 +425,7 @@ Session session = sessionFactory.openSession();
 Transaction tx = session.beginTransaction();
 try {
     // Your operations
-    session.save(user);
+    session.persist(user);
     tx.commit();
 } catch (Exception e) {
     tx.rollback();
@@ -507,9 +463,9 @@ public class UserDAO {
         Transaction tx = null;
         try {
             tx = session.beginTransaction();
-            Long id = (Long) session.save(user);
+            session.persist(user);
             tx.commit();
-            return id;
+            return user.getId();
         } catch (Exception e) {
             if (tx != null) tx.rollback();
             throw e;
@@ -532,7 +488,7 @@ public class UserDAO {
         Transaction tx = null;
         try {
             tx = session.beginTransaction();
-            session.update(user);
+            session.merge(user);
             tx.commit();
         } catch (Exception e) {
             if (tx != null) tx.rollback();
@@ -549,7 +505,7 @@ public class UserDAO {
             tx = session.beginTransaction();
             User user = session.get(User.class, id);
             if (user != null) {
-                session.delete(user);
+                session.remove(user);
             }
             tx.commit();
         } catch (Exception e) {
@@ -638,7 +594,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "customers")
@@ -686,7 +642,8 @@ public class SessionDemo {
         try {
             tx = session.beginTransaction();
             Customer customer = new Customer(name, email);
-            Long id = (Long) session.save(customer);
+            session.persist(customer);
+            Long id = customer.getId();
             tx.commit();
             System.out.println("Customer saved with ID: " + id);
             return id;
@@ -708,7 +665,7 @@ public class SessionDemo {
         System.out.println("get() result: " + customer1);
         
         // load() - returns proxy, queries when accessed
-        Customer customer2 = session.load(Customer.class, 1L);
+        Customer customer2 = session.getReference(Customer.class, 1L);
         System.out.println("load() proxy created");
         String name = customer2.getName(); // Database query happens here
         System.out.println("load() accessed: " + name);
