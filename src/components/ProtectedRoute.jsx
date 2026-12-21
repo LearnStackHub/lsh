@@ -10,7 +10,12 @@ const GATE_FEATURES = [
   { icon: Code2, label: 'Practice Lab' },
 ];
 
-function ProtectedRoute() {
+function ProtectedRoute({
+  eyebrow = 'Member access',
+  title = 'Sign in to continue learning',
+  description = 'Create a free account to unlock tutorials, MCQs, and hands-on coding practice on LearnStackHub.',
+  features = GATE_FEATURES,
+}) {
   const { user, loading, authInitialized, openLoginModal, isAuthReady } = useAuth();
 
   if (!isAuthReady) {
@@ -24,12 +29,12 @@ function ProtectedRoute() {
   if (!user) {
     return (
       <AuthGateLayout
-        eyebrow="Member access"
-        title="Sign in to continue learning"
-        description="Create a free account to unlock tutorials, MCQs, and hands-on coding practice on LearnStackHub."
+        eyebrow={eyebrow}
+        title={title}
+        description={description}
         icon={LogIn}
         iconVariant="signin"
-        features={GATE_FEATURES}
+        features={features}
       >
         <button type="button" className="btn btn-primary auth-gate-cta" onClick={openLoginModal}>
           Sign in or create account

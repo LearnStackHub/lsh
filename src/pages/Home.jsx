@@ -146,6 +146,15 @@ function Home() {
                   <BookOpen size={18} aria-hidden />
                   Browse tracks
                 </a>
+                <Link to="/resume" className="btn home-btn-outline">
+                  Resume builder
+                </Link>
+                <Link to="/resume-check" className="btn home-btn-outline">
+                  JD check
+                </Link>
+                <Link to="/ats-check" className="btn home-btn-outline">
+                  ATS check
+                </Link>
                 <Link to="/subscribe" className="btn home-btn-outline">
                   <Crown size={17} aria-hidden />
                   Get full access

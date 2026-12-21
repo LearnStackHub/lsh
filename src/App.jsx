@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useEffect, lazy, Suspense } from 'react';
+import { ClipboardCheck, ClipboardList, FileText } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { ContributionProvider } from './context/ContributionContext';
 import LoginModal from './components/LoginModal';
@@ -23,6 +24,9 @@ const About = lazy(() => import('./pages/About'));
 const Disclaimer = lazy(() => import('./pages/Disclaimer'));
 const Careers = lazy(() => import('./pages/Careers'));
 const CareerGuidance = lazy(() => import('./pages/CareerGuidance'));
+const ResumeBuilder = lazy(() => import('./pages/ResumeBuilder'));
+const ResumeCheck = lazy(() => import('./pages/ResumeCheck'));
+const ResumeAtsCheck = lazy(() => import('./pages/ResumeAtsCheck'));
 const CoreJavaMCQ = lazy(() => import('./pages/CoreJavaMCQ'));
 const JDBCMCQ = lazy(() => import('./pages/JDBCMCQ'));
 const MySQLMCQ = lazy(() => import('./pages/MySQLMCQ'));
@@ -45,7 +49,9 @@ const AdminInvoice = lazy(() => import('./pages/admin/AdminInvoice'));
 const RecruitmentExam = lazy(() => import('./pages/recruitment/RecruitmentExam'));
 
 // Minimal loading fallback
-const LoadingFallback = () => null;
+const LoadingFallback = () => (
+  <div style={{ padding: '3rem 1.5rem', textAlign: 'center', color: '#475569' }}>Loading…</div>
+);
 
 function LegacyKafkaRouteRedirect() {
   const { topicSlug } = useParams();
@@ -161,6 +167,25 @@ function AppWithTracking() {
         <Route path="disclaimer" element={<Disclaimer />} />
         <Route path="contact" element={<Contact />} />
         <Route path="about" element={<About />} />
+        <Route path="resume" element={<ResumeBuilder />} />
+        <Route path="resume-building" element={<Navigate to="/resume" replace />} />
+        <Route
+          element={(
+            <ProtectedRoute
+              eyebrow="Free resume tools"
+              title="Sign in to use JD and ATS checks"
+              description="Create a free account to match your resume with a job description and run the ATS checklist."
+              features={[
+                { icon: ClipboardCheck, label: 'JD keyword match' },
+                { icon: ClipboardList, label: 'ATS checklist' },
+                { icon: FileText, label: 'Resume builder stays free' },
+              ]}
+            />
+          )}
+        >
+          <Route path="resume-check" element={<ResumeCheck />} />
+          <Route path="ats-check" element={<ResumeAtsCheck />} />
+        </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="subscribe" element={<Subscribe />} />
           <Route path="subscription-success" element={<SubscriptionSuccess />} />

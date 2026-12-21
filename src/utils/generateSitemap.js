@@ -16,6 +16,7 @@ export const generateSitemap = () => {
     { url: '/career-guidance', priority: '0.6', changefreq: 'monthly' },
     { url: '/subscribe', priority: '0.7', changefreq: 'weekly' },
     { url: '/ai-lab', priority: '0.6', changefreq: 'weekly' },
+    { url: '/resume', priority: '0.8', changefreq: 'weekly' },
   ];
 
   const trackPages = HOME_TRACK_CATALOG.map((track) => ({

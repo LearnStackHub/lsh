@@ -221,7 +221,7 @@ function Layout() {
   };
 
   const isHomePage = location.pathname === '/' || location.pathname === '/index.html';
-  const isFocusPage = /^\/(account|subscribe)(\/|$)/.test(location.pathname);
+  const isFocusPage = /^\/(account|subscribe|resume|resume-check|ats-check|resume-building)(\/|$)/.test(location.pathname);
 
   return (
     <div className={`app-layout${isHomePage ? ' app-layout--home' : ''}${isFocusPage ? ' app-layout--focus' : ''}`}>
@@ -270,6 +270,14 @@ function Layout() {
           >
             <Sparkles size={16} aria-hidden />
             <span className="header-action-text">Practice Lab</span>
+          </Link>
+          <Link
+            to="/resume"
+            className="header-action-link"
+            title="Free ATS resume builder"
+          >
+            <FileText size={16} aria-hidden />
+            <span className="header-action-text">Resume</span>
           </Link>
           <div className="header-search">
             <Search size={18} className="search-icon" />
@@ -478,6 +486,9 @@ function Layout() {
               <ul>
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/ai-lab">Practice Lab</Link></li>
+                <li><Link to="/resume">Resume Builder</Link></li>
+                <li><Link to="/resume-check">JD Check</Link></li>
+                <li><Link to="/ats-check">ATS Check</Link></li>
                 <li><Link to="/tutorial/html-introduction">HTML</Link></li>
                 <li><Link to="/tutorial/css-introduction">CSS</Link></li>
                 <li><Link to="/corejava/java-introduction">Core Java</Link></li>
@@ -512,6 +523,9 @@ function Layout() {
               <li><Link to="/contact">Contact</Link></li>
               <li><Link to="/careers">Careers</Link></li>
               <li><Link to="/career-guidance">Career Guidance</Link></li>
+              <li><Link to="/resume">Resume Builder</Link></li>
+              <li><Link to="/resume-check">JD Check</Link></li>
+              <li><Link to="/ats-check">ATS Check</Link></li>
             </ul>
           </div>
           
