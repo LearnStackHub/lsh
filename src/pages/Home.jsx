@@ -131,7 +131,7 @@ function Home() {
               <p className="home-hero-registrations" role="status">
                 <Users size={16} aria-hidden />
                 <span>
-                  <strong>{LEARNSTACKHUB.registrationsMilestone}</strong> registrations — and still growing
+                  <strong>{LEARNSTACKHUB.registrationsMilestone}</strong> registered users — and still growing
                 </span>
               </p>
               <p className="home-hero-meta">

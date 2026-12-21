@@ -6,8 +6,8 @@ export const LEARNSTACKHUB = {
   launchDate: '15 Feb 2026',
   contactEmail: 'careers@learnstackhub.com',
   /** Shown on the home page — update when the milestone changes. */
-  registrationsMilestone: '2.5K+',
-  registrationsTagline: '2.5K+ registrations and counting',
+  registrationsMilestone: '4,000+',
+  registrationsTagline: '4,000+ registered users and counting',
 };
 
 export const GENAIXIS = {

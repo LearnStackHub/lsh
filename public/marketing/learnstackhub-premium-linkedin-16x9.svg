@@ -67,7 +67,7 @@
   </g>
 
   <text x="64" y="760" font-family="Segoe UI, system-ui, sans-serif" font-size="26" font-weight="700" fill="#38bdf8">www.learnstackhub.com/subscribe</text>
-  <text x="64" y="800" font-family="Segoe UI, system-ui, sans-serif" font-size="18" fill="#94a3b8">2.5K+ registrations · Start free anytime</text>
+  <text x="64" y="800" font-family="Segoe UI, system-ui, sans-serif" font-size="18" fill="#94a3b8">4,000+ registered users · Start free anytime</text>
 
   <!-- Right: pricing card -->
   <rect x="1180" y="140" width="676" height="800" rx="32" fill="#ffffff" fill-opacity="0.97" filter="url(#shadow)"/>
