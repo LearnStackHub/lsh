@@ -1,10 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  base: '/', // Custom domain - no base path needed
+  base: '/',
+  esbuild: {
+    legalComments: 'none',
+    drop: mode === 'production' ? ['console', 'debugger'] : [],
+  },
   server: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
@@ -23,15 +26,26 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
-    // Let Vite/Rollup decide chunking based on the real dependency graph.
-    // Previous custom manualChunks created very large shared bundles on initial load.
     minify: 'esbuild',
     chunkSizeWarningLimit: 600,
     cssCodeSplit: true,
     target: 'es2015',
-    reportCompressedSize: true
+    reportCompressedSize: true,
+    rollupOptions: {
+      output: {
+        chunkFileNames: 'assets/[hash].js',
+        entryFileNames: 'assets/[hash].js',
+        assetFileNames: (asset) => {
+          const name = asset.name || ''
+          if (/\.(css|mjs|js|map)$/i.test(name)) {
+            return 'assets/[hash][extname]'
+          }
+          return 'assets/[name]-[hash][extname]'
+        },
+      },
+    },
   },
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-router-dom']
   }
-})
+}))
