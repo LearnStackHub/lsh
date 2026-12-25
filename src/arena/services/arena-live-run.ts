@@ -2,7 +2,6 @@ import { executeWithPiston } from '../../services/codeExecutor';
 import type { CodeLevel, TrackId } from '../types';
 import { buildPreviewDocument } from './code-preview';
 import { simulateSpring, simulateSpringAi, simulateSpringBoot } from './console-preview';
-import { runJavaInBrowser } from './java-browser-run';
 
 export interface ArenaRunResult {
   success: boolean;
@@ -25,44 +24,22 @@ function formatJavaRun(output: string, error: string, success: boolean, note: st
   };
 }
 
+/** Same path as Practice Lab → live code editor (POST /api/execute-code). */
 async function runJavaForArena(
   source: string,
   stdin: string,
   signal?: AbortSignal,
 ): Promise<ArenaRunResult> {
-  const browser = await runJavaInBrowser(source, signal);
-  if (signal?.aborted) {
-    return { success: false, lines: ['Run cancelled.'], note: '' };
-  }
-  if (browser.success) {
-    return formatJavaRun(
-      browser.output,
-      browser.error,
-      true,
-      'Runs in your browser. The first run may take a little longer while the runtime loads.',
-    );
-  }
-
-  if (browser.failureKind === 'compile' || browser.failureKind === 'runtime') {
-    return formatJavaRun(browser.output, browser.error, false, '');
-  }
-
   const remote = await executeWithPiston(source, 'java', stdin, signal);
   if (signal?.aborted) {
     return { success: false, lines: ['Run cancelled.'], note: '' };
   }
-  if (remote.success) {
-    return formatJavaRun(remote.output, remote.error, true, 'Run completed.');
-  }
-  const fallbackError = remote.error || 'Could not run your code. Check your connection and try again.';
-  const lines = browser.error
-    ? [browser.error, '', fallbackError]
-    : [fallbackError];
-  return {
-    success: false,
-    lines,
-    note: 'Fix compile/runtime errors and run again.',
-  };
+  return formatJavaRun(
+    remote.output,
+    remote.error || (!remote.success ? 'Could not run your code. Try again in a moment.' : ''),
+    remote.success,
+    remote.success ? 'Run completed.' : '',
+  );
 }
 
 /** Pull runnable SQL out of JDBC-style Java snippets or raw scripts. */
@@ -154,8 +131,14 @@ export function usesRemoteRunner(_level: CodeLevel, _track: TrackId): boolean {
   return false;
 }
 
-export function usesBrowserJava(level: CodeLevel, track: TrackId): boolean {
+/** Java levels use the same server runner as Practice Lab. */
+export function usesServerJavaRunner(level: CodeLevel, track: TrackId): boolean {
   return level.preview === 'console' && track === 'java';
+}
+
+/** @deprecated Use usesServerJavaRunner */
+export function usesBrowserJava(level: CodeLevel, track: TrackId): boolean {
+  return usesServerJavaRunner(level, track);
 }
 
 export function usesSqlSandbox(level: CodeLevel, track: TrackId): boolean {
