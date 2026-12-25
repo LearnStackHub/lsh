@@ -1,7 +1,9 @@
 const MAX_CODE_CHARS = 20000;
 const MAX_STDIN_CHARS = 8000;
 
-const LANGUAGE_IDS = {
+const SUPPORTED_LANGUAGES = new Set(['java', 'javascript', 'python', 'mysql']);
+
+const JUDGE0_LANGUAGE_IDS = {
   java: 62,
   javascript: 63,
   python: 71,
@@ -11,6 +13,15 @@ const JUDGE0_CE_DEFAULT =
   'https://ce.judge0.com/submissions?base64_encoded=false&wait=true';
 const JUDGE0_RAPIDAPI_URL =
   'https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true';
+
+const ONLINE_COMPILER_URL = 'https://api.onlinecompiler.io/api/run-code-sync/';
+/** Practice Lab "MySQL" uses SQLite on the host (CREATE/SELECT style labs). */
+const ONLINE_COMPILER_IDS = {
+  java: 'openjdk-25',
+  javascript: 'nodejs-24',
+  python: 'python-3.14',
+  mysql: 'sqlite-3',
+};
 
 function parseBody(req) {
   const raw = req.body;
@@ -73,11 +84,69 @@ async function postJudge0(url, headers, payload) {
   return { ok: upstream.ok, status: upstream.status, data, raw: text };
 }
 
-async function runWithProviders(payload) {
+function normalizeOnlineCompilerResponse(data) {
+  const output = String(data?.output ?? '');
+  const error = String(data?.error || '').trim();
+  const exitCode = Number(data?.exit_code);
+  const status = String(data?.status || '').toLowerCase();
+  const success = status === 'success' && exitCode === 0;
+  return {
+    success,
+    output,
+    error: success ? '' : error || (status && status !== 'success' ? status : 'Execution failed'),
+    executionTime: Number.parseFloat(data?.time) || 0,
+  };
+}
+
+async function postOnlineCompiler(language, code, stdin) {
+  const apiKey = process.env.ONLINECOMPILER_API_KEY?.trim();
+  const compiler = ONLINE_COMPILER_IDS[language];
+  if (!apiKey || !compiler) return null;
+
+  const body = { compiler, code };
+  if (stdin) body.input = stdin;
+
+  const upstream = await fetch(ONLINE_COMPILER_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: apiKey,
+    },
+    body: JSON.stringify(body),
+  });
+  const text = await upstream.text();
+  const data = safeJson(text);
+  return { ok: upstream.ok, status: upstream.status, data };
+}
+
+async function runOnlineCompilerFirst(language, code, stdin) {
+  if (!process.env.ONLINECOMPILER_API_KEY?.trim() || !ONLINE_COMPILER_IDS[language]) {
+    return null;
+  }
+  try {
+    const oc = await postOnlineCompiler(language, code, stdin);
+    if (oc?.ok && oc.data) {
+      return { kind: 'ok', body: normalizeOnlineCompilerResponse(oc.data) };
+    }
+    const detail = oc?.data?.detail || oc?.data?.error;
+    const message = detail || (oc ? `Runner HTTP ${oc.status}` : 'Runner unavailable');
+    return { kind: 'error', message };
+  } catch (err) {
+    return {
+      kind: 'error',
+      message: err instanceof Error ? err.message : 'Network error',
+    };
+  }
+}
+
+async function runWithJudge0(language, code, stdin) {
+  const languageId = JUDGE0_LANGUAGE_IDS[language];
+  if (!languageId) return null;
+
+  const payload = buildSubmissionPayload(code, languageId, stdin);
   const ceUrl = process.env.JUDGE0_CE_URL || JUDGE0_CE_DEFAULT;
   const attempts = [
-    () =>
-      postJudge0(ceUrl, { 'Content-Type': 'application/json' }, payload),
+    () => postJudge0(ceUrl, { 'Content-Type': 'application/json' }, payload),
   ];
 
   const rapidKey = process.env.JUDGE0_RAPIDAPI_KEY?.trim();
@@ -114,6 +183,26 @@ async function runWithProviders(payload) {
   return { kind: 'error', message: lastFailure || 'Execution unavailable' };
 }
 
+async function runWithProviders(language, code, stdin) {
+  const oc = await runOnlineCompilerFirst(language, code, stdin);
+  if (oc?.kind === 'ok') return oc;
+
+  if (language === 'mysql') {
+    return (
+      oc || {
+        kind: 'error',
+        message: 'SQL runner is not configured. Add ONLINECOMPILER_API_KEY on the server.',
+      }
+    );
+  }
+
+  const judge0 = await runWithJudge0(language, code, stdin);
+  if (judge0?.kind === 'ok') return judge0;
+
+  if (oc?.kind === 'error') return oc;
+  return judge0 || { kind: 'error', message: 'Execution unavailable' };
+}
+
 export const config = {
   maxDuration: 30,
 };
@@ -136,7 +225,7 @@ export default async function handler(req, res) {
   const code = String(body.code || '');
   const stdin = String(body.input || '');
 
-  if (!language || !LANGUAGE_IDS[language]) {
+  if (!language || !SUPPORTED_LANGUAGES.has(language)) {
     res.status(400).json({ error: 'Unsupported language' });
     return;
   }
@@ -153,8 +242,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const payload = buildSubmissionPayload(code, LANGUAGE_IDS[language], stdin);
-  const outcome = await runWithProviders(payload);
+  const outcome = await runWithProviders(language, code, stdin);
 
   if (outcome.kind === 'ok') {
     res.status(200).json(outcome.body);

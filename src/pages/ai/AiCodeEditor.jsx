@@ -30,8 +30,8 @@ const STARTER = {
     <p>Edit HTML/CSS and click Run code for live preview.</p>
   </body>
 </html>`,
-  mysql: `-- MySQL practice (in-browser SQL sandbox)
-CREATE TABLE students (id INT, name STRING, score INT);
+  mysql: `-- SQL practice (CREATE / SELECT)
+CREATE TABLE students (id INT, name TEXT, score INT);
 INSERT INTO students VALUES (1, 'Asha', 91), (2, 'Rahul', 84), (3, 'Mina', 95);
 SELECT * FROM students ORDER BY score DESC;`,
 };
@@ -84,22 +84,6 @@ function AiCodeEditor() {
       setRunError('');
       setResult({ success: true, output: 'Rendered HTML preview.', error: '' });
       setHtmlPreview(nextCode);
-      return;
-    }
-    if (language === 'mysql') {
-      setRunError('');
-      try {
-        const alasql = (await import('alasql')).default;
-        const value = alasql(nextCode);
-        const formatted = Array.isArray(value) ? JSON.stringify(value, null, 2) : String(value);
-        setResult({ success: true, output: formatted || 'Query executed.', error: '' });
-      } catch (err) {
-        setResult({
-          success: false,
-          output: '',
-          error: err instanceof Error ? err.message : 'MySQL query failed',
-        });
-      }
       return;
     }
     setRunning(true);
@@ -242,7 +226,7 @@ function AiCodeEditor() {
               <div className="ai-code-note">
                 {language === 'html'
                   ? 'HTML mode renders output in live preview.'
-                  : 'MySQL mode runs queries directly in browser sandbox.'}
+                  : 'SQL mode runs CREATE / SELECT on the live runner (SQLite-compatible).'}
               </div>
             )}
           </div>
