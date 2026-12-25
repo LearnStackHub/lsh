@@ -113,12 +113,7 @@ function ensureDisplayHost() {
 }
 
 function writeSourceFile(path: string, source: string) {
-  const bytes = new TextEncoder().encode(source);
-  if (cheerpj().cheerpjAddStringFile) {
-    cheerpj().cheerpjAddStringFile!(path, bytes);
-  } else {
-    cheerpj().cheerpOSAddStringFile(path, source);
-  }
+  cheerpj().cheerpOSAddStringFile(path, source);
 }
 
 /** Warm the runtime when the user opens a Java editor (reduces first Run wait). */
