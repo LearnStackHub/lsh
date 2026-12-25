@@ -148,9 +148,9 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
       }
       const outputText = runResult.lines.join('\n');
       if (!new RegExp(`L${level.order}\\b`).test(outputText)) {
-        setXpMsg(`Output should include L${level.order}. Fix your println and run code again.`);
+        setXpMsg(`Output must show L${level.order}. Add System.out.println(...), run code, then run checks.`);
         setCheckResults(
-          level.checks.map((c) => ({ id: c.id, label: c.label, pass: c.test(code) })),
+          level.checks.map((c) => ({ id: c.id, label: c.label, pass: false })),
         );
         return;
       }
@@ -237,7 +237,19 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
         Run checks
       </button>
       {xpMsg ? (
-        <p className="arena-muted" style={{ marginTop: '0.5rem', color: '#86efac' }}>
+        <p
+          className="arena-muted"
+          style={{
+            marginTop: '0.5rem',
+            color:
+              xpMsg.includes('must') ||
+              xpMsg.includes('first') ||
+              xpMsg.includes('Finish') ||
+              xpMsg.includes('Sign in')
+                ? '#fca5a5'
+                : '#86efac',
+          }}
+        >
           {xpMsg}
         </p>
       ) : null}
@@ -283,45 +295,58 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
   );
 
   const levelGrid = (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.35rem', marginTop: '0.65rem' }}>
-      {levels.map((lv) => {
-        const unlocked = isLevelUnlocked(lv, completed, signedIn);
-        const done = completed.includes(lv.id);
-        const active = lv.id === levelId;
-        const needsSignIn =
-          authInitialized &&
-          !user &&
-          lv.order > 1 &&
-          completed.includes(`${track}-${String(lv.order - 1).padStart(2, '0')}`);
-        const canInteract = unlocked || needsSignIn;
-        return (
-          <button
-            key={lv.id}
-            type="button"
-            disabled={!canInteract}
-            title={levelLockHint(lv, completed, signedIn)}
-            onClick={() => {
-              if (needsSignIn) {
-                openLoginModal();
-                return;
-              }
-              if (unlocked) selectLevel(lv.id);
-            }}
-            style={{
-              border: active ? '1px solid #2563eb' : '1px solid #1e293b',
-              borderRadius: 8,
-              padding: '0.35rem 0',
-              fontSize: '0.72rem',
-              fontWeight: 600,
-              cursor: canInteract ? 'pointer' : 'not-allowed',
-              background: done ? 'color-mix(in srgb, #22c55e 22%, #0e1117)' : '#0e1117',
-              color: canInteract ? '#f8fafc' : '#64748b',
-            }}
-          >
-            {lv.order}
-          </button>
-        );
-      })}
+    <div style={{ marginTop: '0.65rem' }}>
+      {authInitialized && !user ? (
+        <p className="arena-muted" style={{ margin: '0 0 0.5rem', fontSize: '0.78rem' }}>
+          Level 1 is open for everyone. Levels 2–30 need a free sign-in after you finish level 1.
+        </p>
+      ) : null}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.35rem' }}>
+        {levels.map((lv) => {
+          const unlocked = isLevelUnlocked(lv, completed, signedIn);
+          const done = completed.includes(lv.id);
+          const active = lv.id === levelId;
+          const prevId =
+            lv.order > 1 ? `${track}-${String(lv.order - 1).padStart(2, '0')}` : '';
+          const prevDone = lv.order === 1 || completed.includes(prevId);
+          const needsSignIn = authInitialized && !user && lv.order > 1 && prevDone;
+          const needsPrev = lv.order > 1 && !prevDone;
+          const canInteract = lv.order === 1 || unlocked || needsSignIn || needsPrev;
+          return (
+            <button
+              key={lv.id}
+              type="button"
+              title={levelLockHint(lv, completed, signedIn)}
+              onClick={() => {
+                if (needsSignIn) {
+                  setXpMsg('Sign in to continue this track from level 2 onward.');
+                  openLoginModal();
+                  return;
+                }
+                if (needsPrev) {
+                  setXpMsg(`Finish level ${lv.order - 1} before opening level ${lv.order}.`);
+                  return;
+                }
+                if (unlocked) selectLevel(lv.id);
+              }}
+              style={{
+                border: active ? '1px solid #2563eb' : '1px solid #1e293b',
+                borderRadius: 8,
+                padding: '0.35rem 0',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                cursor: canInteract ? 'pointer' : 'not-allowed',
+                opacity: unlocked || lv.order === 1 ? 1 : needsSignIn ? 1 : 0.55,
+                background: done ? 'color-mix(in srgb, #22c55e 22%, #0e1117)' : '#0e1117',
+                color: unlocked || lv.order === 1 || needsSignIn ? '#f8fafc' : '#64748b',
+                boxShadow: needsSignIn ? '0 0 0 1px #2563eb' : undefined,
+              }}
+            >
+              {needsSignIn ? `${lv.order}🔒` : lv.order}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 

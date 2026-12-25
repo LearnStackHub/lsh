@@ -16,6 +16,17 @@ function hasTag(source: string, pattern: RegExp): boolean {
   return pattern.test(source);
 }
 
+/** Ignore `//` and `/* */` so hints in comments do not pass automated checks. */
+function stripJavaComments(source: string): string {
+  return source
+    .replace(/\/\/[^\n]*/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function stripJsComments(source: string): string {
+  return stripJavaComments(source);
+}
+
 function htmlChecks(order: number): CodeCheck[] {
   const checks: CodeCheck[] = [];
   if (order === 1) {
@@ -50,9 +61,13 @@ function cssChecks(order: number): CodeCheck[] {
 
 function jsChecks(order: number): CodeCheck[] {
   return [
-    { id: 'fn', label: 'function keyword', test: (s) => /function\s+\w+|=>\s*\{/.test(s) },
-    { id: 'dom', label: 'DOM API', test: (s) => /document\.|addEventListener|querySelector/.test(s) },
-    { id: 'lvl', label: 'Level marker', test: (s) => new RegExp(`L${order}`).test(s) },
+    { id: 'fn', label: 'function keyword', test: (s) => /function\s+\w+|=>\s*\{/.test(stripJsComments(s)) },
+    {
+      id: 'dom',
+      label: 'DOM API',
+      test: (s) => /document\.|addEventListener|querySelector/.test(stripJsComments(s)),
+    },
+    { id: 'lvl', label: 'Level marker', test: (s) => new RegExp(`L${order}`).test(stripJsComments(s)) },
   ];
 }
 
@@ -66,9 +81,16 @@ function reactChecks(order: number): CodeCheck[] {
 
 function javaChecks(order: number): CodeCheck[] {
   return [
-    { id: 'class', label: 'class declaration', test: (s) => /class\s+\w+/.test(s) },
-    { id: 'main', label: 'main method', test: (s) => /public\s+static\s+void\s+main/.test(s) },
-    { id: 'out', label: 'println output', test: (s) => /System\.out\.println/.test(s) && new RegExp(`L${order}`).test(s) },
+    { id: 'class', label: 'class declaration', test: (s) => /class\s+\w+/.test(stripJavaComments(s)) },
+    { id: 'main', label: 'main method', test: (s) => /public\s+static\s+void\s+main/.test(stripJavaComments(s)) },
+    {
+      id: 'out',
+      label: 'println with level marker',
+      test: (s) => {
+        const code = stripJavaComments(s);
+        return /System\.out\.println\s*\(/.test(code) && new RegExp(`L${order}\\b`).test(code);
+      },
+    },
   ];
 }
 
@@ -165,7 +187,7 @@ function buildTrackLevels(track: TrackId): CodeLevel[] {
     } else if (track === 'java') {
       preview = 'console';
       filename = 'Main.java';
-      starter = `public class Main {\n  public static void main(String[] args) {\n    // System.out.println with text containing L${order}\n  }\n}`;
+      starter = `public class Main {\n  public static void main(String[] args) {\n    // Print a line that includes L${order}\n  }\n}`;
       checks = javaChecks(order);
     } else if (track === 'jdbc') {
       preview = 'sql';
