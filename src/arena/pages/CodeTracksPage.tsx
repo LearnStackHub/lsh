@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Play } from 'lucide-react';
 import { TRACKS } from '../data/tracks';
 import { isLevelUnlocked, levelById, levelsForTrack } from '../data/levels';
@@ -52,8 +52,16 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
   const [mobileTab, setMobileTab] = useState<MobilePanel>('code');
   const [running, setRunning] = useState(false);
   const [runResult, setRunResult] = useState<ArenaRunResult | null>(null);
+  const runAbortRef = useRef<AbortController | null>(null);
+
+  const cancelLiveRun = useCallback(() => {
+    runAbortRef.current?.abort();
+    runAbortRef.current = null;
+    setRunning(false);
+  }, []);
 
   useEffect(() => {
+    cancelLiveRun();
     setTrack(initialTrack);
     const done = loadCompletedLevelIds();
     const pick = firstPlayableLevel(initialTrack, done);
@@ -63,7 +71,7 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
     setCheckResults([]);
     setXpMsg(null);
     setRunResult(null);
-  }, [initialTrack]);
+  }, [initialTrack, cancelLiveRun]);
 
   useEffect(() => {
     if (level.preview !== 'web') return undefined;
@@ -75,6 +83,7 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
     (id: string) => {
       const next = levelById(id);
       if (!next || !isLevelUnlocked(next, completed)) return;
+      cancelLiveRun();
       setLevelId(id);
       setCode(next.starter);
       setPreviewCode(next.starter);
@@ -82,10 +91,11 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
       setXpMsg(null);
       setRunResult(null);
     },
-    [completed],
+    [cancelLiveRun, completed],
   );
 
   const changeTrack = (nextTrack: TrackId) => {
+    cancelLiveRun();
     setTrack(nextTrack);
     const pick = firstPlayableLevel(nextTrack, completed);
     setLevelId(pick.id);
@@ -96,18 +106,29 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
     setRunResult(null);
   };
 
+  useEffect(() => () => cancelLiveRun(), [cancelLiveRun]);
+
   const runLive = useCallback(async () => {
-    if (running) return;
+    if (running) {
+      cancelLiveRun();
+    }
     setPreviewCode(code);
+    const controller = new AbortController();
+    runAbortRef.current = controller;
     setRunning(true);
     setMobileTab('output');
     try {
-      const result = await runArenaLive(level, track, code, '');
-      setRunResult(result);
+      const result = await runArenaLive(level, track, code, '', controller.signal);
+      if (!controller.signal.aborted) {
+        setRunResult(result);
+      }
     } finally {
-      setRunning(false);
+      if (runAbortRef.current === controller) {
+        runAbortRef.current = null;
+        setRunning(false);
+      }
     }
-  }, [code, level, track, running]);
+  }, [cancelLiveRun, code, level, running, track]);
 
   const runChecks = () => {
     const results = level.checks.map((c) => ({ id: c.id, label: c.label, pass: c.test(code) }));

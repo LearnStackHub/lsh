@@ -10,6 +10,10 @@ export interface JavaBrowserRunResult {
 const CHEERPJ_LOADER = 'https://cjrtnc.leaningtech.com/5.1/loader.js';
 const CHEERPJ_JAVA_VERSION = 17;
 
+const INIT_TIMEOUT_MS = 120_000;
+const COMPILE_TIMEOUT_MS = 90_000;
+const RUN_TIMEOUT_MS = 45_000;
+
 let cheerpjReady: Promise<void> | null = null;
 
 type CheerpjGlobal = {
@@ -20,6 +24,51 @@ type CheerpjGlobal = {
 
 function cheerpj(): CheerpjGlobal {
   return globalThis as unknown as CheerpjGlobal;
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) {
+    throw new DOMException('Run cancelled', 'AbortError');
+  }
+}
+
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  throwIfAborted(signal);
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException('Run cancelled', 'AbortError'));
+    };
+    if (signal) {
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
+function resetCheerpjLoader() {
+  cheerpjReady = null;
 }
 
 function loadCheerpjScript(): Promise<void> {
@@ -40,13 +89,27 @@ function loadCheerpjScript(): Promise<void> {
   });
 }
 
-async function ensureCheerpj(): Promise<void> {
+async function ensureCheerpj(signal?: AbortSignal): Promise<void> {
+  throwIfAborted(signal);
   if (!cheerpjReady) {
-    cheerpjReady = loadCheerpjScript().then(async () => {
-      await cheerpj().cheerpjInit({ version: CHEERPJ_JAVA_VERSION });
+    cheerpjReady = withTimeout(
+      loadCheerpjScript().then(async () => {
+        await cheerpj().cheerpjInit({ version: CHEERPJ_JAVA_VERSION });
+      }),
+      INIT_TIMEOUT_MS,
+      'Java runtime took too long to load. Try again or use a faster network.',
+      signal,
+    ).catch((err) => {
+      resetCheerpjLoader();
+      throw err;
     });
   }
-  await cheerpjReady;
+  await withTimeout(
+    cheerpjReady,
+    INIT_TIMEOUT_MS,
+    'Java runtime took too long to load. Try again or use a faster network.',
+    signal,
+  );
 }
 
 function deriveMainClass(source: string, defaultFile = 'Main.java'): string {
@@ -73,8 +136,23 @@ function attachConsoleCapture(): { read: () => string; detach: () => void } {
   };
 }
 
+function mapRunError(err: unknown): { message: string; failureKind: 'infra' | 'compile' | 'runtime' } {
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return { message: 'Run cancelled.', failureKind: 'infra' };
+  }
+  const message = err instanceof Error ? err.message : 'Java runtime failed to start.';
+  const isTimeout = /too long/i.test(message);
+  return {
+    message: isTimeout ? message : message,
+    failureKind: 'infra',
+  };
+}
+
 /** Compile and run Java in the browser. */
-export async function runJavaInBrowser(source: string): Promise<JavaBrowserRunResult> {
+export async function runJavaInBrowser(
+  source: string,
+  signal?: AbortSignal,
+): Promise<JavaBrowserRunResult> {
   const trimmed = source.trim();
   if (!trimmed) {
     return { success: false, output: '', error: 'No Java code to run.', usedBrowser: true };
@@ -82,19 +160,24 @@ export async function runJavaInBrowser(source: string): Promise<JavaBrowserRunRe
 
   const capture = attachConsoleCapture();
   try {
-    await ensureCheerpj();
+    await ensureCheerpj(signal);
     const mainClass = deriveMainClass(trimmed);
     const simpleName = mainClass.split('.').pop() ?? 'Main';
     const sourcePath = `/str/${simpleName}.java`;
 
     cheerpj().cheerpOSAddStringFile(sourcePath, trimmed);
 
-    const compileRc = await cheerpj().cheerpjRunMain(
-      'com.sun.tools.javac.Main',
-      '',
-      '-d',
-      '/files/out',
-      sourcePath,
+    const compileRc = await withTimeout(
+      cheerpj().cheerpjRunMain(
+        'com.sun.tools.javac.Main',
+        '',
+        '-d',
+        '/files/out',
+        sourcePath,
+      ),
+      COMPILE_TIMEOUT_MS,
+      'Compilation took too long. Try simpler code or run again.',
+      signal,
     );
 
     const compileLog = capture.read();
@@ -110,7 +193,12 @@ export async function runJavaInBrowser(source: string): Promise<JavaBrowserRunRe
 
     capture.detach();
     const runCapture = attachConsoleCapture();
-    const runRc = await cheerpj().cheerpjRunMain(mainClass, '/files/out');
+    const runRc = await withTimeout(
+      cheerpj().cheerpjRunMain(mainClass, '/files/out'),
+      RUN_TIMEOUT_MS,
+      'Program ran too long and was stopped.',
+      signal,
+    );
     const out = runCapture.read();
     runCapture.detach();
 
@@ -131,12 +219,16 @@ export async function runJavaInBrowser(source: string): Promise<JavaBrowserRunRe
       usedBrowser: true,
     };
   } catch (err) {
+    const mapped = mapRunError(err);
+    if (mapped.failureKind === 'infra') {
+      resetCheerpjLoader();
+    }
     return {
       success: false,
       output: '',
-      error: err instanceof Error ? err.message : 'Java runtime failed to start.',
+      error: mapped.message,
       usedBrowser: true,
-      failureKind: 'infra',
+      failureKind: mapped.failureKind,
     };
   } finally {
     capture.detach();

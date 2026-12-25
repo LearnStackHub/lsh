@@ -170,6 +170,8 @@ function AppWithTracking() {
         <Route path="about" element={<About />} />
         <Route path="resume" element={<ResumeBuilder />} />
         <Route path="resume-building" element={<Navigate to="/resume" replace />} />
+        <Route path="arena" element={<Navigate to="/code-tracks" replace />} />
+        <Route path="ai-arena" element={<Navigate to="/code-tracks" replace />} />
         <Route path="code-tracks" element={<ArenaPage />} />
         <Route
           element={(

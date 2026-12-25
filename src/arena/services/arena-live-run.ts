@@ -25,8 +25,15 @@ function formatJavaRun(output: string, error: string, success: boolean, note: st
   };
 }
 
-async function runJavaForArena(source: string, stdin: string): Promise<ArenaRunResult> {
-  const browser = await runJavaInBrowser(source);
+async function runJavaForArena(
+  source: string,
+  stdin: string,
+  signal?: AbortSignal,
+): Promise<ArenaRunResult> {
+  const browser = await runJavaInBrowser(source, signal);
+  if (signal?.aborted) {
+    return { success: false, lines: ['Run cancelled.'], note: '' };
+  }
   if (browser.success) {
     return formatJavaRun(
       browser.output,
@@ -40,15 +47,22 @@ async function runJavaForArena(source: string, stdin: string): Promise<ArenaRunR
     return formatJavaRun(browser.output, browser.error, false, '');
   }
 
-  const remote = await executeWithPiston(source, 'java', stdin);
-  return formatJavaRun(
-    remote.output,
-    remote.error || (!remote.success ? 'Server execution failed.' : ''),
-    remote.success,
-    remote.success
-      ? 'Run completed.'
-      : 'Could not run your code. Check your connection and try again.',
-  );
+  const remote = await executeWithPiston(source, 'java', stdin, signal);
+  if (signal?.aborted) {
+    return { success: false, lines: ['Run cancelled.'], note: '' };
+  }
+  if (remote.success) {
+    return formatJavaRun(remote.output, remote.error, true, 'Run completed.');
+  }
+  const fallbackError = remote.error || 'Could not run your code. Check your connection and try again.';
+  const lines = browser.error
+    ? [browser.error, '', fallbackError]
+    : [fallbackError];
+  return {
+    success: false,
+    lines,
+    note: 'Fix compile/runtime errors and run again.',
+  };
 }
 
 /** Pull runnable SQL out of JDBC-style Java snippets or raw scripts. */
@@ -78,6 +92,7 @@ export async function runArenaLive(
   track: TrackId,
   source: string,
   stdin = '',
+  signal?: AbortSignal,
 ): Promise<ArenaRunResult> {
   const trimmed = source.trim();
   if (!trimmed) {
@@ -94,7 +109,7 @@ export async function runArenaLive(
   }
 
   if (level.preview === 'console' && track === 'java') {
-    return runJavaForArena(trimmed, stdin);
+    return runJavaForArena(trimmed, stdin, signal);
   }
 
   if (level.preview === 'sql' || track === 'jdbc') {

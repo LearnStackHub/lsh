@@ -51,6 +51,16 @@
       "source": "/tutorial/jdbc-architecture",
       "destination": "/tutorial/jdbc-introduction",
       "permanent": true
+    },
+    {
+      "source": "/arena",
+      "destination": "/code-tracks",
+      "permanent": true
+    },
+    {
+      "source": "/ai-arena",
+      "destination": "/code-tracks",
+      "permanent": true
     }
   ],
   "rewrites": [
