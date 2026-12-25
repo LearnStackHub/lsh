@@ -32,8 +32,12 @@ export default async function handler(req, res) {
   const razorpayReady = isRazorpayConfigured();
   const allReady = firebaseReady && razorpayReady && (!deep || firestore.firestoreReady !== false);
 
+  const codeRunnerKey =
+    process.env.ONLINECOMPILER_API_KEY?.trim() || process.env.ONLINE_COMPILER_API_KEY?.trim();
+
   res.status(200).json({
     ok: deep ? allReady : firebaseReady && razorpayReady,
+    codeRunner: { configured: Boolean(codeRunnerKey) },
     firebase: isProd
       ? { ready: firebaseReady, ...(deep ? { firestore: { ready: firestore.firestoreReady === true } } : {}) }
       : {

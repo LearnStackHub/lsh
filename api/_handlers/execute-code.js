@@ -23,6 +23,27 @@ const ONLINE_COMPILER_IDS = {
   mysql: 'sqlite-3',
 };
 
+function getOnlineCompilerKey() {
+  return (
+    process.env.ONLINECOMPILER_API_KEY?.trim() ||
+    process.env.ONLINE_COMPILER_API_KEY?.trim() ||
+    ''
+  );
+}
+
+function formatUpstreamError(data) {
+  if (!data) return '';
+  const detail = data.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) => (typeof item === 'string' ? item : item?.msg || JSON.stringify(item)))
+      .filter(Boolean)
+      .join('; ');
+  }
+  return String(data.error || data.message || '').trim();
+}
+
 function parseBody(req) {
   const raw = req.body;
   if (raw == null) return {};
@@ -99,7 +120,7 @@ function normalizeOnlineCompilerResponse(data) {
 }
 
 async function postOnlineCompiler(language, code, stdin) {
-  const apiKey = process.env.ONLINECOMPILER_API_KEY?.trim();
+  const apiKey = getOnlineCompilerKey();
   const compiler = ONLINE_COMPILER_IDS[language];
   if (!apiKey || !compiler) return null;
 
@@ -120,7 +141,7 @@ async function postOnlineCompiler(language, code, stdin) {
 }
 
 async function runOnlineCompilerFirst(language, code, stdin) {
-  if (!process.env.ONLINECOMPILER_API_KEY?.trim() || !ONLINE_COMPILER_IDS[language]) {
+  if (!getOnlineCompilerKey() || !ONLINE_COMPILER_IDS[language]) {
     return null;
   }
   try {
@@ -128,8 +149,9 @@ async function runOnlineCompilerFirst(language, code, stdin) {
     if (oc?.ok && oc.data) {
       return { kind: 'ok', body: normalizeOnlineCompilerResponse(oc.data) };
     }
-    const detail = oc?.data?.detail || oc?.data?.error;
-    const message = detail || (oc ? `Runner HTTP ${oc.status}` : 'Runner unavailable');
+    const message =
+      formatUpstreamError(oc?.data) ||
+      (oc ? `Live runner HTTP ${oc.status}` : 'Live runner unavailable');
     return { kind: 'error', message };
   } catch (err) {
     return {
@@ -184,23 +206,22 @@ async function runWithJudge0(language, code, stdin) {
 }
 
 async function runWithProviders(language, code, stdin) {
-  const oc = await runOnlineCompilerFirst(language, code, stdin);
-  if (oc?.kind === 'ok') return oc;
-
-  if (language === 'mysql') {
-    return (
-      oc || {
-        kind: 'error',
-        message: 'SQL runner is not configured. Add ONLINECOMPILER_API_KEY on the server.',
-      }
-    );
+  if (!getOnlineCompilerKey()) {
+    const judge0 = await runWithJudge0(language, code, stdin);
+    if (judge0?.kind === 'ok') return judge0;
+    return {
+      kind: 'error',
+      code: 'RUNNER_NOT_CONFIGURED',
+      message:
+        'Live code runner is not configured on the server. Set ONLINECOMPILER_API_KEY in Vercel and redeploy.',
+    };
   }
 
-  const judge0 = await runWithJudge0(language, code, stdin);
-  if (judge0?.kind === 'ok') return judge0;
-
+  const oc = await runOnlineCompilerFirst(language, code, stdin);
+  if (oc?.kind === 'ok') return oc;
   if (oc?.kind === 'error') return oc;
-  return judge0 || { kind: 'error', message: 'Execution unavailable' };
+
+  return { kind: 'error', message: 'Execution unavailable' };
 }
 
 export const config = {
@@ -249,10 +270,16 @@ export default async function handler(req, res) {
     return;
   }
 
+  const userMessage =
+    outcome.code === 'RUNNER_NOT_CONFIGURED'
+      ? outcome.message
+      : outcome.message ||
+        'Code execution is temporarily unavailable. Please try again in a few minutes.';
+
   res.status(503).json({
     success: false,
     output: '',
-    error: '',
-    message: 'Code execution is temporarily unavailable. Please try again in a few minutes.',
+    error: userMessage,
+    message: userMessage,
   });
 }
