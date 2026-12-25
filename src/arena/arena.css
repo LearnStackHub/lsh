@@ -1,0 +1,221 @@
+/* Wrapper from ArenaPage — avoids double gap under site header */
+.code-tracks-page {
+  padding-top: 0;
+}
+
+.arena-shell {
+  --arena-bg: #05070b;
+  --arena-panel: #0e1117;
+  --arena-border: #1e293b;
+  --arena-text: #f8fafc;
+  --arena-muted: #94a3b8;
+  --arena-accent: #2563eb;
+  background: var(--arena-bg);
+  color: var(--arena-text);
+  min-height: 100%;
+  padding-bottom: 4.5rem;
+}
+
+.arena-subnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.65rem 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--arena-border);
+  background: color-mix(in srgb, var(--arena-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.arena-subnav button {
+  border: 1px solid var(--arena-border);
+  background: var(--arena-panel);
+  color: var(--arena-muted);
+  border-radius: 999px;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.arena-subnav button.is-active {
+  border-color: var(--arena-accent);
+  color: #93c5fd;
+  background: color-mix(in srgb, var(--arena-accent) 18%, var(--arena-panel));
+}
+
+.arena-subnav button.profile-chip {
+  margin-left: auto;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-card {
+  border: 1px solid var(--arena-border);
+  background: var(--arena-panel);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+}
+
+.arena-kicker {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #60a5fa;
+  font-weight: 700;
+}
+
+.arena-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0.35rem 0;
+}
+
+.arena-muted {
+  color: var(--arena-muted);
+  line-height: 1.55;
+}
+
+.arena-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  font-size: 0.86rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.arena-btn-primary {
+  background: var(--arena-accent);
+  color: #fff;
+}
+
+.arena-btn-ghost {
+  background: transparent;
+  border-color: var(--arena-border);
+  color: var(--arena-text);
+}
+
+.arena-grid-2 {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.arena-preview-frame {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  border: 0;
+}
+
+.arena-preview-shell {
+  height: 320px;
+  background: #05070b;
+}
+
+@media (min-width: 769px) {
+  .arena-mobile-bar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .arena-subnav--desktop {
+    display: none;
+  }
+
+  .arena-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-top: 1px solid var(--arena-border);
+    background: color-mix(in srgb, var(--arena-bg) 96%, transparent);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .arena-mobile-bar button {
+    border: 0;
+    background: transparent;
+    color: var(--arena-muted);
+    font-size: 0.62rem;
+    padding: 0.55rem 0.2rem;
+    cursor: pointer;
+  }
+
+  .arena-mobile-bar button.is-active {
+    color: #60a5fa;
+  }
+}
+
+.arena-level-brief__title {
+  margin: 0.25rem 0 0.85rem;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.arena-level-brief__block {
+  margin-bottom: 1rem;
+}
+
+.arena-level-brief__block--hint {
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--arena-border);
+  background: color-mix(in srgb, var(--arena-panel) 88%, #1e3a5f);
+}
+
+.arena-level-brief__label {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+
+.arena-level-brief__text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.arena-level-brief__list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.arena-level-brief__list li {
+  margin-bottom: 0.4rem;
+}
+
+.arena-level-brief__list li:last-child {
+  margin-bottom: 0;
+}
+
+.arena-spin {
+  animation: arena-spin 0.85s linear infinite;
+}
+
+@keyframes arena-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

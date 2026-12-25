@@ -836,6 +836,8 @@ code {
   margin-left: 0;
   max-width: 100%;
   width: 100%;
+  margin-top: var(--header-height);
+  min-height: calc(100vh - var(--header-height));
   padding: 0;
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.08), transparent 55%),
@@ -13624,10 +13626,21 @@ code {
   margin-left: 0;
   max-width: 100%;
   width: 100%;
+  /* Topics nav is hidden on focus pages — do not keep the extra 48px band under the header */
+  margin-top: var(--header-height);
+  min-height: calc(100vh - var(--header-height));
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.08), transparent 55%),
     radial-gradient(ellipse 60% 40% at 100% 0%, rgba(99, 102, 241, 0.06), transparent 50%),
     #f8fafc;
+}
+
+.app-layout--arena .main-content {
+  background: #05070b;
+  color: #f8fafc;
+  padding: 1rem 0 2rem;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 @media (max-width: 640px) {

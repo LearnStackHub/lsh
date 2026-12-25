@@ -630,11 +630,11 @@ function AiInterview() {
                 {parsingResume ? 'Parsing resume...' : busy ? 'Starting...' : 'Start AI interview'}
               </button>
               <p className="ai-hint">
-                To avoid rate limits, only a compact resume summary is sent to AI.
+                Only a compact resume summary is sent for the interview.
               </p>
               {inCooldown ? (
                 <p className="ai-hint ai-hint--danger">
-                  Rate limited. Please wait about 30 seconds and try again.
+                  Please wait about 30 seconds and try again.
                 </p>
               ) : null}
             </>

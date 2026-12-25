@@ -47,6 +47,7 @@ const RecruitmentAdmin = lazy(() => import('./pages/admin/RecruitmentAdmin'));
 const PaymentSettingsAdmin = lazy(() => import('./pages/admin/PaymentSettingsAdmin'));
 const AdminInvoice = lazy(() => import('./pages/admin/AdminInvoice'));
 const RecruitmentExam = lazy(() => import('./pages/recruitment/RecruitmentExam'));
+const ArenaPage = lazy(() => import('./pages/ArenaPage'));
 
 // Minimal loading fallback
 const LoadingFallback = () => (
@@ -169,6 +170,7 @@ function AppWithTracking() {
         <Route path="about" element={<About />} />
         <Route path="resume" element={<ResumeBuilder />} />
         <Route path="resume-building" element={<Navigate to="/resume" replace />} />
+        <Route path="code-tracks" element={<ArenaPage />} />
         <Route
           element={(
             <ProtectedRoute

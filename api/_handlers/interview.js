@@ -149,7 +149,7 @@ async function callOllama({ apiKey, model, instruction }) {
             : 422;
     let message = 'Interview service failed. Please try again.';
     if (upstream.status === 429) {
-      message = 'Rate limit reached. Please retry in a moment.';
+      message = 'Too many requests. Please try again in a moment.';
     } else if (looksLikeSizeIssue) {
       message = 'Resume/interview context is too large. Try a shorter resume or restart interview.';
     } else if (upstreamMessage) {

@@ -4,7 +4,7 @@ import {
   Search, Menu, X, BookOpen,
   FileCode, Palette, Code, Database, Server, FileText, Layers, 
   Box, Rocket, Globe, GitBranch, Package, ClipboardList, Cloud,
-  Sparkles, MessageSquare,
+  Sparkles, MessageSquare, Code2,
 } from 'lucide-react';
 import { useContributions } from '../context/ContributionContext';
 import ConsentBanner from './ConsentBanner';
@@ -221,10 +221,13 @@ function Layout() {
   };
 
   const isHomePage = location.pathname === '/' || location.pathname === '/index.html';
-  const isFocusPage = /^\/(account|subscribe|resume|resume-check|ats-check|resume-building)(\/|$)/.test(location.pathname);
+  const isFocusPage = /^\/(account|subscribe|resume|resume-check|ats-check|resume-building|code-tracks)(\/|$)/.test(location.pathname);
+  const isCodeTracksPage = /^\/code-tracks(\/|$)/.test(location.pathname);
 
   return (
-    <div className={`app-layout${isHomePage ? ' app-layout--home' : ''}${isFocusPage ? ' app-layout--focus' : ''}`}>
+    <div
+      className={`app-layout${isHomePage ? ' app-layout--home' : ''}${isFocusPage ? ' app-layout--focus' : ''}${isCodeTracksPage ? ' app-layout--arena' : ''}`}
+    >
       {/* Header */}
       <header className="header" style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000 }}>
         <div className="header-left">
@@ -278,6 +281,14 @@ function Layout() {
           >
             <FileText size={16} aria-hidden />
             <span className="header-action-text">Resume</span>
+          </Link>
+          <Link
+            to="/code-tracks"
+            className="header-action-link"
+            title="Code tracks — hands-on practice (HTML to Spring AI)"
+          >
+            <Code2 size={16} aria-hidden />
+            <span className="header-action-text">Code tracks</span>
           </Link>
           <div className="header-search">
             <Search size={18} className="search-icon" />
@@ -486,6 +497,7 @@ function Layout() {
               <ul>
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/ai-lab">Practice Lab</Link></li>
+                <li><Link to="/code-tracks">Code tracks</Link></li>
                 <li><Link to="/resume">Resume Builder</Link></li>
                 <li><Link to="/resume-check">JD Check</Link></li>
                 <li><Link to="/ats-check">ATS Check</Link></li>

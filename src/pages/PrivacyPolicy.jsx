@@ -173,7 +173,7 @@ function PrivacyPolicy() {
             <li><strong>Google Sign-In:</strong> For account sign-in and profile management</li>
             <li><strong>Razorpay:</strong> For secure subscription payment processing</li>
             <li><strong>Google AdSense:</strong> For advertising services</li>
-            <li><strong>Piston API:</strong> For code execution (no personal data collected)</li>
+            <li><strong>Code execution:</strong> To run practice code in the editor (no personal data collected)</li>
             <li>
               <strong>Hosting and infrastructure providers:</strong> For serving the Site and optional server-side
               features (such as chat, payments, and account sync). Their privacy policies describe how they process network requests.

@@ -1,10 +1,10 @@
-// Code Execution Service using Judge0 API (free tier)
+// Server-side code execution for Practice Lab (via /api/execute-code).
 // This provides DYNAMIC code execution
 
 const JUDGE0_API = 'https://judge0-ce.p.rapidapi.com';
 const RAPID_API_KEY = 'YOUR_RAPID_API_KEY'; // Users need to get free key from RapidAPI
 
-// Language IDs for Judge0
+// Language keys accepted by /api/execute-code
 const LANGUAGE_IDS = {
   java: 62,
   python: 71,
@@ -13,10 +13,10 @@ const LANGUAGE_IDS = {
   c: 50
 };
 
-// Execute code using Judge0 API
+// Local mock runner (development only)
 export async function executeCode(code, language = 'java', input = '') {
   // For demo purposes, we'll use a simulated execution
-  // In production, you would use the actual Judge0 API
+  // Production uses POST /api/execute-code instead.
   
   try {
     // Simulate API call delay

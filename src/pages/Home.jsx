@@ -46,6 +46,7 @@ const VALUE_PROPS = [
   { icon: BrainCircuit, label: 'Topic-wise MCQs', detail: 'Self-check after every major track' },
   { icon: Code2, label: 'Runnable examples', detail: 'Concepts with practical code context' },
   { icon: Sparkles, label: 'Practice Lab', detail: 'AI chat & interview rehearsal' },
+  { icon: Code2, label: 'Code tracks', detail: 'HTML → Spring AI practice' },
 ];
 
 const STARTER_GUIDES = [
@@ -146,6 +147,9 @@ function Home() {
                   <BookOpen size={18} aria-hidden />
                   Browse tracks
                 </a>
+                <Link to="/code-tracks" className="btn home-btn-outline">
+                  Code tracks
+                </Link>
                 <Link to="/resume" className="btn home-btn-outline">
                   Resume builder
                 </Link>
@@ -235,6 +239,24 @@ function Home() {
               </em>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="home-section home-section--surface">
+        <div className="home-section-head">
+          <span className="home-section-label">Code tracks</span>
+          <h2>Practice by writing real code</h2>
+          <p>Nine sequenced paths — HTML through Spring Boot and Spring AI — with live preview and pass/fail checks. Progress stays in your browser.</p>
+        </div>
+        <div className="home-lab-grid">
+          <Link to="/code-tracks" className="home-lab-card">
+            <Code2 size={22} aria-hidden />
+            <h3>Open code tracks</h3>
+            <p>30 levels per stack · unlock in order · same account as tutorials (sign-in optional)</p>
+            <span>
+              Start practicing <ArrowRight size={14} aria-hidden />
+            </span>
+          </Link>
         </div>
       </section>
 
