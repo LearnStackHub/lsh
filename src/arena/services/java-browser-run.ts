@@ -3,23 +3,24 @@ export interface JavaBrowserRunResult {
   output: string;
   error: string;
   usedBrowser: boolean;
-  /** infra = runtime failed to load; compile/runtime = your code */
   failureKind?: 'infra' | 'compile' | 'runtime';
 }
 
 const CHEERPJ_LOADER = 'https://cjrtnc.leaningtech.com/5.1/loader.js';
-/** JDK 8 — smaller runtime, enough for Code tracks / Practice Lab starters. */
-const CHEERPJ_JAVA_VERSION = 8;
+const COMPILE_CLASSPATH = '/app/tools.jar:/files/';
 
-const INIT_TIMEOUT_MS = 90_000;
-const COMPILE_TIMEOUT_MS = 60_000;
-const RUN_TIMEOUT_MS = 30_000;
+const INIT_TIMEOUT_MS = 120_000;
+const COMPILE_TIMEOUT_MS = 120_000;
+const RUN_TIMEOUT_MS = 45_000;
 
 let cheerpjReady: Promise<void> | null = null;
+let displayReady = false;
 
 type CheerpjGlobal = {
-  cheerpjInit: (opts?: { version?: number }) => Promise<void>;
+  cheerpjInit: (opts?: { status?: string }) => Promise<void>;
   cheerpOSAddStringFile: (path: string, data: string) => void;
+  cheerpjAddStringFile?: (path: string, data: string | Uint8Array) => void;
+  cheerpjCreateDisplay?: (w: number, h: number, el: HTMLElement | null) => void;
   cheerpjRunMain: (className: string, classPath: string, ...args: string[]) => Promise<number>;
 };
 
@@ -70,6 +71,7 @@ function withTimeout<T>(
 
 function resetCheerpjLoader() {
   cheerpjReady = null;
+  displayReady = false;
 }
 
 function loadCheerpjScript(): Promise<void> {
@@ -96,6 +98,29 @@ function loadCheerpjScript(): Promise<void> {
   });
 }
 
+function ensureDisplayHost() {
+  if (displayReady) return;
+  let host = document.getElementById('cheerpj-display-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'cheerpj-display-host';
+    host.style.cssText =
+      'position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    document.body.appendChild(host);
+  }
+  cheerpj().cheerpjCreateDisplay?.(-1, -1, host);
+  displayReady = true;
+}
+
+function writeSourceFile(path: string, source: string) {
+  const bytes = new TextEncoder().encode(source);
+  if (cheerpj().cheerpjAddStringFile) {
+    cheerpj().cheerpjAddStringFile!(path, bytes);
+  } else {
+    cheerpj().cheerpOSAddStringFile(path, source);
+  }
+}
+
 /** Warm the runtime when the user opens a Java editor (reduces first Run wait). */
 export function preloadJavaRuntime(): void {
   if (typeof window === 'undefined') return;
@@ -109,10 +134,11 @@ async function ensureCheerpj(signal?: AbortSignal): Promise<void> {
   if (!cheerpjReady) {
     cheerpjReady = withTimeout(
       loadCheerpjScript().then(async () => {
-        await cheerpj().cheerpjInit({ version: CHEERPJ_JAVA_VERSION });
+        await cheerpj().cheerpjInit({ status: 'none' });
+        ensureDisplayHost();
       }),
       INIT_TIMEOUT_MS,
-      'Java runtime took too long to load. Try again or use a faster network.',
+      'Java runtime took too long to load. Check your connection and try again.',
       signal,
     ).catch((err) => {
       resetCheerpjLoader();
@@ -122,7 +148,7 @@ async function ensureCheerpj(signal?: AbortSignal): Promise<void> {
   await withTimeout(
     cheerpjReady,
     INIT_TIMEOUT_MS,
-    'Java runtime took too long to load. Try again or use a faster network.',
+    'Java runtime took too long to load. Check your connection and try again.',
     signal,
   );
 }
@@ -135,18 +161,21 @@ function deriveMainClass(source: string, defaultFile = 'Main.java'): string {
   return pkg ? `${pkg}.${simple}` : simple;
 }
 
-/** CheerpJ prints System.out into #console when present. */
 function attachConsoleCapture(): { read: () => string; detach: () => void } {
-  const el = document.createElement('pre');
-  el.id = 'console';
-  el.setAttribute('data-cheerpj-capture', 'true');
-  el.style.cssText =
-    'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-  document.body.appendChild(el);
+  let el = document.getElementById('console') as HTMLPreElement | null;
+  if (!el || el.getAttribute('data-cheerpj-capture') !== 'true') {
+    el = document.createElement('pre');
+    el.id = 'console';
+    el.setAttribute('data-cheerpj-capture', 'true');
+    el.style.cssText =
+      'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = '';
   return {
-    read: () => el.textContent?.trim() ?? '',
+    read: () => el?.textContent?.trim() ?? '',
     detach: () => {
-      if (el.parentNode) el.parentNode.removeChild(el);
+      /* keep #console for CheerpJ; remove capture flag nodes only */
     },
   };
 }
@@ -156,14 +185,10 @@ function mapRunError(err: unknown): { message: string; failureKind: 'infra' | 'c
     return { message: 'Run cancelled.', failureKind: 'infra' };
   }
   const message = err instanceof Error ? err.message : 'Java runtime failed to start.';
-  const isTimeout = /too long/i.test(message);
-  return {
-    message: isTimeout ? message : message,
-    failureKind: 'infra',
-  };
+  return { message, failureKind: 'infra' };
 }
 
-/** Compile and run Java in the browser. */
+/** Compile and run Java in the browser (JavaFiddle-style pipeline + /app/tools.jar). */
 export async function runJavaInBrowser(
   source: string,
   signal?: AbortSignal,
@@ -180,18 +205,19 @@ export async function runJavaInBrowser(
     const simpleName = mainClass.split('.').pop() ?? 'Main';
     const sourcePath = `/str/${simpleName}.java`;
 
-    cheerpj().cheerpOSAddStringFile(sourcePath, trimmed);
+    writeSourceFile(sourcePath, trimmed);
 
     const compileRc = await withTimeout(
       cheerpj().cheerpjRunMain(
         'com.sun.tools.javac.Main',
-        '',
-        '-d',
-        '/files/out',
+        COMPILE_CLASSPATH,
         sourcePath,
+        '-d',
+        '/files/',
+        '-Xlint',
       ),
       COMPILE_TIMEOUT_MS,
-      'Compilation took too long. Try simpler code or run again.',
+      'Compilation took too long. Refresh the page and try again.',
       signal,
     );
 
@@ -206,16 +232,13 @@ export async function runJavaInBrowser(
       };
     }
 
-    capture.detach();
-    const runCapture = attachConsoleCapture();
     const runRc = await withTimeout(
-      cheerpj().cheerpjRunMain(mainClass, '/files/out'),
+      cheerpj().cheerpjRunMain(mainClass, COMPILE_CLASSPATH),
       RUN_TIMEOUT_MS,
       'Program ran too long and was stopped.',
       signal,
     );
-    const out = runCapture.read();
-    runCapture.detach();
+    const out = capture.read();
 
     if (runRc !== 0) {
       return {
@@ -238,15 +261,17 @@ export async function runJavaInBrowser(
     if (mapped.failureKind === 'infra') {
       resetCheerpjLoader();
     }
+    const log = capture.read();
     return {
       success: false,
-      output: '',
-      error: mapped.message,
+      output: log,
+      error: log && mapped.failureKind === 'infra' ? log : mapped.message,
       usedBrowser: true,
       failureKind: mapped.failureKind,
     };
   } finally {
-    capture.detach();
-    document.querySelectorAll('[data-cheerpj-capture="true"]').forEach((n) => n.remove());
+    document.querySelectorAll('[data-cheerpj-capture="true"]').forEach((n) => {
+      if (n.id !== 'console') n.remove();
+    });
   }
 }
