@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Play } from 'lucide-react';
 import { TRACKS } from '../data/tracks';
-import { isLevelUnlocked, levelById, levelsForTrack } from '../data/levels';
+import { isLevelUnlocked, levelById, levelLockHint, levelsForTrack } from '../data/levels';
+import { useAuth } from '../../context/AuthContext';
 import { loadCompletedLevelIds, saveCompletedLevelIds } from '../services/guest-store';
 import { buildPreviewDocument } from '../services/code-preview';
 import {
@@ -20,9 +21,9 @@ export interface CodeTracksPageProps {
 
 type MobilePanel = 'code' | 'output' | 'checks';
 
-function firstPlayableLevel(track: TrackId, completed: string[]): CodeLevel {
+function firstPlayableLevel(track: TrackId, completed: string[], signedIn: boolean): CodeLevel {
   const list = levelsForTrack(track);
-  return list.find((l) => isLevelUnlocked(l, completed)) ?? list[0];
+  return list.find((l) => isLevelUnlocked(l, completed, signedIn)) ?? list[0];
 }
 
 const editorStyle: React.CSSProperties = {
@@ -40,10 +41,15 @@ const editorStyle: React.CSSProperties = {
 };
 
 export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = 'html', onBack }) => {
+  const { user, openLoginModal, authInitialized } = useAuth();
+  /** Only treat as guest after Firebase auth has finished loading — avoids prompting signed-in users. */
+  const signedIn = authInitialized && Boolean(user);
   const [track, setTrack] = useState<TrackId>(initialTrack);
   const [completed, setCompleted] = useState<string[]>(() => loadCompletedLevelIds());
   const levels = useMemo(() => levelsForTrack(track), [track]);
-  const [levelId, setLevelId] = useState(() => firstPlayableLevel(initialTrack, loadCompletedLevelIds()).id);
+  const [levelId, setLevelId] = useState(
+    () => firstPlayableLevel(initialTrack, loadCompletedLevelIds(), false).id,
+  );
   const level = levelById(levelId) ?? levels[0];
   const [code, setCode] = useState(level.starter);
   const [previewCode, setPreviewCode] = useState(level.starter);
@@ -64,14 +70,14 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
     cancelLiveRun();
     setTrack(initialTrack);
     const done = loadCompletedLevelIds();
-    const pick = firstPlayableLevel(initialTrack, done);
+    const pick = firstPlayableLevel(initialTrack, done, signedIn);
     setLevelId(pick.id);
     setCode(pick.starter);
     setPreviewCode(pick.starter);
     setCheckResults([]);
     setXpMsg(null);
     setRunResult(null);
-  }, [initialTrack, cancelLiveRun]);
+  }, [initialTrack, cancelLiveRun, signedIn]);
 
   useEffect(() => {
     if (level.preview !== 'web') return undefined;
@@ -83,7 +89,7 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
   const selectLevel = useCallback(
     (id: string) => {
       const next = levelById(id);
-      if (!next || !isLevelUnlocked(next, completed)) return;
+      if (!next || !isLevelUnlocked(next, completed, signedIn)) return;
       cancelLiveRun();
       setLevelId(id);
       setCode(next.starter);
@@ -92,13 +98,13 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
       setXpMsg(null);
       setRunResult(null);
     },
-    [cancelLiveRun, completed],
+    [cancelLiveRun, completed, signedIn],
   );
 
   const changeTrack = (nextTrack: TrackId) => {
     cancelLiveRun();
     setTrack(nextTrack);
-    const pick = firstPlayableLevel(nextTrack, completed);
+    const pick = firstPlayableLevel(nextTrack, completed, signedIn);
     setLevelId(pick.id);
     setCode(pick.starter);
     setPreviewCode(pick.starter);
@@ -132,6 +138,39 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
   }, [cancelLiveRun, code, level, running, track]);
 
   const runChecks = () => {
+    if (usesLiveJavaRunner(level, track)) {
+      if (!runResult?.success) {
+        setXpMsg('Run code successfully first, then run checks.');
+        setCheckResults(
+          level.checks.map((c) => ({ id: c.id, label: c.label, pass: false })),
+        );
+        return;
+      }
+      const outputText = runResult.lines.join('\n');
+      if (!new RegExp(`L${level.order}\\b`).test(outputText)) {
+        setXpMsg(`Output should include L${level.order}. Fix your println and run code again.`);
+        setCheckResults(
+          level.checks.map((c) => ({ id: c.id, label: c.label, pass: c.test(code) })),
+        );
+        return;
+      }
+    }
+    if (usesSqlSandbox(level, track)) {
+      if (!runResult?.success) {
+        setXpMsg('Run code successfully first, then run checks.');
+        setCheckResults(
+          level.checks.map((c) => ({ id: c.id, label: c.label, pass: false })),
+        );
+        return;
+      }
+    }
+    if (level.preview === 'web' && !runResult) {
+      setXpMsg('Click Run code at least once to preview, then run checks.');
+      setCheckResults(
+        level.checks.map((c) => ({ id: c.id, label: c.label, pass: false })),
+      );
+      return;
+    }
     const results = level.checks.map((c) => ({ id: c.id, label: c.label, pass: c.test(code) }));
     setCheckResults(results);
     const allPass = results.length > 0 && results.every((r) => r.pass);
@@ -246,25 +285,37 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
   const levelGrid = (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.35rem', marginTop: '0.65rem' }}>
       {levels.map((lv) => {
-        const unlocked = isLevelUnlocked(lv, completed);
+        const unlocked = isLevelUnlocked(lv, completed, signedIn);
         const done = completed.includes(lv.id);
         const active = lv.id === levelId;
+        const needsSignIn =
+          authInitialized &&
+          !user &&
+          lv.order > 1 &&
+          completed.includes(`${track}-${String(lv.order - 1).padStart(2, '0')}`);
+        const canInteract = unlocked || needsSignIn;
         return (
           <button
             key={lv.id}
             type="button"
-            disabled={!unlocked}
-            title={unlocked ? lv.title : 'Complete previous level'}
-            onClick={() => selectLevel(lv.id)}
+            disabled={!canInteract}
+            title={levelLockHint(lv, completed, signedIn)}
+            onClick={() => {
+              if (needsSignIn) {
+                openLoginModal();
+                return;
+              }
+              if (unlocked) selectLevel(lv.id);
+            }}
             style={{
               border: active ? '1px solid #2563eb' : '1px solid #1e293b',
               borderRadius: 8,
               padding: '0.35rem 0',
               fontSize: '0.72rem',
               fontWeight: 600,
-              cursor: unlocked ? 'pointer' : 'not-allowed',
+              cursor: canInteract ? 'pointer' : 'not-allowed',
               background: done ? 'color-mix(in srgb, #22c55e 22%, #0e1117)' : '#0e1117',
-              color: unlocked ? '#f8fafc' : '#64748b',
+              color: canInteract ? '#f8fafc' : '#64748b',
             }}
           >
             {lv.order}

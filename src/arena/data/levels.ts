@@ -141,54 +141,54 @@ function buildTrackLevels(track: TrackId): CodeLevel[] {
       } else if (order === 2) {
         starter = `<div class="card">\n  <h1>Web Bootcamp</h1>\n  <!-- Add h2 and h3 -->\n</div>`;
       } else {
-        starter = `<article class="card">\n  <h2>Level ${order}</h2>\n  <p>Practice semantic HTML for exercise ${order}.</p>\n</article>`;
+        starter = `<article class="card">\n  <!-- Add tags and visible text mentioning level ${order} or exercise ${order} -->\n</article>`;
       }
       checks = htmlChecks(order);
     } else if (track === 'css') {
       preview = 'web';
       filename = 'styles.css';
       companionHtml = `<div class="card"><h2>CSS preview</h2><p>Level ${order}</p></div>`;
-      starter = `/* level-${order} */\n.card {\n  border-radius: 12px;\n  padding: 16px;\n}`;
+      starter = `/* Add level-${order} or exercise-${order} when your rules are ready */\n.card {\n\n}`;
       checks = cssChecks(order);
     } else if (track === 'javascript') {
       preview = 'web';
       filename = 'script.js';
       companionHtml = `<div id="app" class="card"><button id="run">Run</button></div>`;
-      starter = `// L${order}\nfunction init() {\n  document.querySelector('#run').addEventListener('click', () => alert('L${order}'));\n}\ninit();`;
+      starter = `function init() {\n  // Use document.querySelector + addEventListener; include L${order} in your handler\n}\ninit();`;
       checks = jsChecks(order);
     } else if (track === 'react') {
       preview = 'web';
       filename = 'App.jsx';
       companionHtml = '<div id="root"></div>';
-      starter = `function ArenaCard${order}() {\n  return { title: 'Level ${order}', subtitle: 'React card preview' };\n}`;
+      starter = `function ArenaCard${order}() {\n  // return { title: 'Level ${order}', ... }\n}`;
       checks = reactChecks(order);
     } else if (track === 'java') {
       preview = 'console';
       filename = 'Main.java';
-      starter = `public class Main {\n  public static void main(String[] args) {\n    System.out.println("L${order}");\n  }\n}`;
+      starter = `public class Main {\n  public static void main(String[] args) {\n    // System.out.println with text containing L${order}\n  }\n}`;
       checks = javaChecks(order);
     } else if (track === 'jdbc') {
       preview = 'sql';
       filename = 'query.sql';
-      starter = `-- jdbc-${order}\nCREATE TABLE players (id INT, username STRING, active BOOL);\nINSERT INTO players VALUES (1, 'Aanya', true), (2, 'Sam', false);\nSELECT id, username FROM players WHERE active = true;\nPreparedStatement ps = conn.prepareStatement("SELECT id, username FROM players WHERE active = ?");\nps.setBoolean(1, true);\n`;
+      starter = `CREATE TABLE players (id INT, username STRING, active BOOL);\nINSERT INTO players VALUES (1, 'Aanya', true), (2, 'Sam', false);\n-- Add SELECT + PreparedStatement; include jdbc-${order} in this file\n`;
       checks = jdbcChecks(order);
     } else if (track === 'spring') {
       preview = 'http';
       filename = 'PlayerApi.java';
-      starter = `@RestController\nclass PlayerApi${order} {\n  // spring-${order}\n  @GetMapping("/api/health")\n  public String health() { return "ok"; }\n}`;
+      starter = `@RestController\nclass PlayerApi${order} {\n  // Add @GetMapping or @PostMapping; include spring-${order} in a comment\n}`;
       checks = springChecks(order);
     } else if (track === 'spring-boot') {
       preview = 'http';
       filename = order === 1 ? 'ArenaApplication.java' : 'BootExercise.java';
       starter =
         order === 1
-          ? `@SpringBootApplication\npublic class ArenaApplication {\n  // spring-boot-${order}\n  public static void main(String[] args) {\n    // SpringApplication.run(ArenaApplication.class, args);\n  }\n}`
-          : `@Configuration\nclass BootExercise${order} {\n  // spring-boot-${order}\n  // e.g. @Bean, @Entity, or application.properties snippet\n}`;
+          ? `@SpringBootApplication\npublic class ArenaApplication {\n  public static void main(String[] args) {\n    // SpringApplication.run(ArenaApplication.class, args);\n    // Add spring-boot-${order} marker and a Boot feature when ready\n  }\n}`
+          : `@Configuration\nclass BootExercise${order} {\n  // Add @Bean, @Entity, or properties; include spring-boot-${order}\n}`;
       checks = springBootChecks(order);
     } else {
       preview = 'http';
       filename = 'AiChatApi.java';
-      starter = `@RestController\nclass AiChatApi${order} {\n  // spring-ai-${order}\n  // private final ChatClient chatClient;\n  @GetMapping("/api/ai/ping")\n  public String ping() { return "ready"; }\n}`;
+      starter = `@RestController\nclass AiChatApi${order} {\n  // Add ChatClient/Prompt and @GetMapping; include spring-ai-${order}\n}`;
       checks = springAiChecks(order);
     }
 
@@ -239,8 +239,20 @@ export function levelById(id: string): CodeLevel | undefined {
   return CODE_LEVELS.find((l) => l.id === id);
 }
 
-export function isLevelUnlocked(level: CodeLevel, completed: string[]): boolean {
+/** Level 1 is always open; levels 2+ need the previous level done and a signed-in account. */
+export function isLevelUnlocked(level: CodeLevel, completed: string[], signedIn = false): boolean {
   if (level.order === 1) return true;
   const prev = levelsForTrack(level.track).find((l) => l.order === level.order - 1);
-  return prev ? completed.includes(prev.id) : true;
+  if (!prev || !completed.includes(prev.id)) return false;
+  return signedIn;
+}
+
+export function levelLockHint(level: CodeLevel, completed: string[], signedIn: boolean): string {
+  if (isLevelUnlocked(level, completed, signedIn)) return level.title;
+  if (level.order === 1) return level.title;
+  const prev = levelsForTrack(level.track).find((l) => l.order === level.order - 1);
+  if (prev && completed.includes(prev.id) && !signedIn) {
+    return 'Sign in to unlock this level';
+  }
+  return 'Complete the previous level first';
 }
