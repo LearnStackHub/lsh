@@ -8,11 +8,12 @@ export interface JavaBrowserRunResult {
 }
 
 const CHEERPJ_LOADER = 'https://cjrtnc.leaningtech.com/5.1/loader.js';
-const CHEERPJ_JAVA_VERSION = 17;
+/** JDK 8 — smaller runtime, enough for Code tracks / Practice Lab starters. */
+const CHEERPJ_JAVA_VERSION = 8;
 
-const INIT_TIMEOUT_MS = 120_000;
-const COMPILE_TIMEOUT_MS = 90_000;
-const RUN_TIMEOUT_MS = 45_000;
+const INIT_TIMEOUT_MS = 90_000;
+const COMPILE_TIMEOUT_MS = 60_000;
+const RUN_TIMEOUT_MS = 30_000;
 
 let cheerpjReady: Promise<void> | null = null;
 
@@ -170,9 +171,9 @@ export async function runJavaInBrowser(
     const compileRc = await withTimeout(
       cheerpj().cheerpjRunMain(
         'com.sun.tools.javac.Main',
-        '',
+        '/files/',
         '-d',
-        '/files/out',
+        '/files/',
         sourcePath,
       ),
       COMPILE_TIMEOUT_MS,
@@ -194,7 +195,7 @@ export async function runJavaInBrowser(
     capture.detach();
     const runCapture = attachConsoleCapture();
     const runRc = await withTimeout(
-      cheerpj().cheerpjRunMain(mainClass, '/files/out'),
+      cheerpj().cheerpjRunMain(mainClass, '/files/'),
       RUN_TIMEOUT_MS,
       'Program ran too long and was stopped.',
       signal,

@@ -7,10 +7,9 @@ const LANGUAGE_IDS = {
   python: 71,
 };
 
+/** Free public Judge0 CE (no API key). Override with JUDGE0_CE_URL for self-hosted instances. */
 const JUDGE0_CE_DEFAULT =
   'https://ce.judge0.com/submissions?base64_encoded=false&wait=true';
-const JUDGE0_RAPIDAPI_URL =
-  'https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true';
 
 function parseBody(req) {
   const raw = req.body;
@@ -37,14 +36,6 @@ function safeJson(text) {
   }
 }
 
-function buildSubmissionPayload(code, languageId, stdin) {
-  return {
-    source_code: code,
-    language_id: languageId,
-    stdin,
-  };
-}
-
 function normalizeJudge0Response(data) {
   const compileErr = (data?.compile_output || '').trim();
   const runtimeErr = (data?.stderr || '').trim();
@@ -60,58 +51,6 @@ function normalizeJudge0Response(data) {
     error: errorText || (!success && statusDesc ? statusDesc : ''),
     executionTime: Number(data?.time) || 0,
   };
-}
-
-async function postJudge0(url, headers, payload) {
-  const upstream = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
-  const text = await upstream.text();
-  const data = safeJson(text);
-  return { ok: upstream.ok, status: upstream.status, data, raw: text };
-}
-
-async function runWithProviders(payload) {
-  const ceUrl = process.env.JUDGE0_CE_URL || JUDGE0_CE_DEFAULT;
-  const attempts = [
-    () =>
-      postJudge0(ceUrl, { 'Content-Type': 'application/json' }, payload),
-  ];
-
-  const rapidKey = process.env.JUDGE0_RAPIDAPI_KEY?.trim();
-  if (rapidKey) {
-    attempts.push(() =>
-      postJudge0(
-        process.env.JUDGE0_RAPIDAPI_URL || JUDGE0_RAPIDAPI_URL,
-        {
-          'Content-Type': 'application/json',
-          'X-RapidAPI-Key': rapidKey,
-          'X-RapidAPI-Host': 'judge0-ce.p.rapidapi.com',
-        },
-        payload,
-      ),
-    );
-  }
-
-  let lastFailure = null;
-  for (const attempt of attempts) {
-    try {
-      const result = await attempt();
-      if (result.ok && result.data) {
-        return { kind: 'ok', body: normalizeJudge0Response(result.data) };
-      }
-      lastFailure =
-        result.data?.error ||
-        result.data?.message ||
-        (result.ok ? 'Invalid execution response' : `Upstream HTTP ${result.status}`);
-    } catch (err) {
-      lastFailure = err instanceof Error ? err.message : 'Network error';
-    }
-  }
-
-  return { kind: 'error', message: lastFailure || 'Execution unavailable' };
 }
 
 export const config = {
@@ -153,18 +92,39 @@ export default async function handler(req, res) {
     return;
   }
 
-  const payload = buildSubmissionPayload(code, LANGUAGE_IDS[language], stdin);
-  const outcome = await runWithProviders(payload);
+  const ceUrl = process.env.JUDGE0_CE_URL || JUDGE0_CE_DEFAULT;
+  const payload = {
+    source_code: code,
+    language_id: LANGUAGE_IDS[language],
+    stdin,
+  };
 
-  if (outcome.kind === 'ok') {
-    res.status(200).json(outcome.body);
-    return;
+  try {
+    const upstream = await fetch(ceUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const text = await upstream.text();
+    const data = safeJson(text);
+
+    if (upstream.ok && data) {
+      res.status(200).json(normalizeJudge0Response(data));
+      return;
+    }
+
+    res.status(503).json({
+      success: false,
+      output: '',
+      error: '',
+      message: 'Code execution is temporarily unavailable. Please try again in a few minutes.',
+    });
+  } catch {
+    res.status(503).json({
+      success: false,
+      output: '',
+      error: '',
+      message: 'Code execution is temporarily unavailable. Please try again in a few minutes.',
+    });
   }
-
-  res.status(503).json({
-    success: false,
-    output: '',
-    error: '',
-    message: 'Code execution is temporarily unavailable. Please try again in a few minutes.',
-  });
 }

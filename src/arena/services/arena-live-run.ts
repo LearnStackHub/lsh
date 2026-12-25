@@ -1,4 +1,4 @@
-import { executeWithPiston } from '../../services/codeExecutor';
+import { runJavaFree } from '../../services/javaFreeRun';
 import type { CodeLevel, TrackId } from '../types';
 import { buildPreviewDocument } from './code-preview';
 import { simulateSpring, simulateSpringAi, simulateSpringBoot } from './console-preview';
@@ -24,21 +24,21 @@ function formatJavaRun(output: string, error: string, success: boolean, note: st
   };
 }
 
-/** Same path as Practice Lab → live code editor (POST /api/execute-code). */
+/** Free Java: in-browser runtime, then public CE API if needed (no paid services). */
 async function runJavaForArena(
   source: string,
   stdin: string,
   signal?: AbortSignal,
 ): Promise<ArenaRunResult> {
-  const remote = await executeWithPiston(source, 'java', stdin, signal);
+  const result = await runJavaFree(source, stdin, signal);
   if (signal?.aborted) {
     return { success: false, lines: ['Run cancelled.'], note: '' };
   }
   return formatJavaRun(
-    remote.output,
-    remote.error || (!remote.success ? 'Could not run your code. Try again in a moment.' : ''),
-    remote.success,
-    remote.success ? 'Run completed.' : '',
+    result.output,
+    result.error || (!result.success ? 'Could not run your code. Try again in a moment.' : ''),
+    result.success,
+    result.success ? 'Run completed.' : '',
   );
 }
 
@@ -131,14 +131,8 @@ export function usesRemoteRunner(_level: CodeLevel, _track: TrackId): boolean {
   return false;
 }
 
-/** Java levels use the same server runner as Practice Lab. */
-export function usesServerJavaRunner(level: CodeLevel, track: TrackId): boolean {
-  return level.preview === 'console' && track === 'java';
-}
-
-/** @deprecated Use usesServerJavaRunner */
 export function usesBrowserJava(level: CodeLevel, track: TrackId): boolean {
-  return usesServerJavaRunner(level, track);
+  return level.preview === 'console' && track === 'java';
 }
 
 export function usesSqlSandbox(level: CodeLevel, track: TrackId): boolean {

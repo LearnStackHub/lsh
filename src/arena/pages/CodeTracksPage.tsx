@@ -174,7 +174,7 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
       ) : (
         <p className="arena-muted" style={{ fontSize: '0.85rem' }}>
           {isJavaTrack
-            ? 'Click Run code to compile and run Java.'
+            ? 'Click Run code to run Java in your browser. First run may take a moment to load.'
             : usesSqlSandbox(level, track)
               ? 'Click Run code to run your SQL in the live sandbox.'
               : level.preview === 'http'
