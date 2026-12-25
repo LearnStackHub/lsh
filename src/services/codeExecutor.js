@@ -135,14 +135,13 @@ function evaluateExpression(expr, code) {
   return expr;
 }
 
-export async function executeWithPiston(code, language = 'java', input = '', signal) {
+export async function executeWithPiston(code, language = 'java', input = '') {
   try {
     const response = await fetch('/api/execute-code', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      signal,
       body: JSON.stringify({
         language,
         code,
@@ -155,10 +154,7 @@ export async function executeWithPiston(code, language = 'java', input = '', sig
       return {
         success: false,
         output: '',
-        error:
-          data.message ||
-          data.error ||
-          'Code execution is temporarily unavailable. Please try again in a few minutes.',
+        error: data.message || `Execution API error (${response.status})`,
         executionTime: 0
       };
     }
@@ -179,18 +175,12 @@ export async function executeWithPiston(code, language = 'java', input = '', sig
       executionTime: 0
     };
   } catch (error) {
-    if (error?.name === 'AbortError') {
-      return {
-        success: false,
-        output: '',
-        error: 'Run cancelled.',
-        executionTime: 0
-      };
-    }
     return {
       success: false,
       output: '',
-      error: 'Could not run your code. Check your connection and try again.',
+      error:
+        `Could not reach the execution service. ${error.message || 'Network request failed.'} ` +
+        'Please check your internet and try again.',
       executionTime: 0
     };
   }
