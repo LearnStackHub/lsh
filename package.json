@@ -8,10 +8,9 @@
   },
   "scripts": {
     "dev": "node scripts/start-dev.mjs",
-    "dev:ui": "npm run ensure:cheerpj && vite",
+    "dev:ui": "vite",
     "dev:api": "node --watch --env-file=.env scripts/local-api-server.js",
-    "ensure:cheerpj": "node scripts/ensure-cheerpj-tools.mjs",
-    "build": "npm run ensure:cheerpj && vite build",
+    "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist",

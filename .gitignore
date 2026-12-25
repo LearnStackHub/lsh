@@ -10,7 +10,6 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-public/app/tools.jar
 *.local
 
 # Secrets and local env overrides (never commit local-only files)

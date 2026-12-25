@@ -1,4 +1,4 @@
-import { runJavaFree } from '../../services/javaFreeRun';
+import { executeWithPiston } from '../../services/codeExecutor';
 import type { CodeLevel, TrackId } from '../types';
 import { buildPreviewDocument } from './code-preview';
 import { simulateSpring, simulateSpringAi, simulateSpringBoot } from './console-preview';
@@ -10,7 +10,7 @@ export interface ArenaRunResult {
   webSrcDoc?: string;
 }
 
-function formatJavaRun(output: string, error: string, success: boolean, note: string): ArenaRunResult {
+function formatJavaRun(output: string, error: string, success: boolean): ArenaRunResult {
   const lines: string[] = [];
   const out = output.trim();
   const err = error.trim();
@@ -20,26 +20,8 @@ function formatJavaRun(output: string, error: string, success: boolean, note: st
   return {
     success,
     lines,
-    note: success ? note : 'Fix compile/runtime errors and run again.',
+    note: success ? 'Run completed.' : 'Fix compile/runtime errors and run again.',
   };
-}
-
-/** Java runs 100% in the browser. */
-async function runJavaForArena(
-  source: string,
-  stdin: string,
-  signal?: AbortSignal,
-): Promise<ArenaRunResult> {
-  const result = await runJavaFree(source, stdin, signal);
-  if (signal?.aborted) {
-    return { success: false, lines: ['Run cancelled.'], note: '' };
-  }
-  return formatJavaRun(
-    result.output,
-    result.error || (!result.success ? 'Could not run your code. Try again in a moment.' : ''),
-    result.success,
-    result.success ? 'Run completed in your browser.' : '',
-  );
 }
 
 /** Pull runnable SQL out of JDBC-style Java snippets or raw scripts. */
@@ -80,13 +62,24 @@ export async function runArenaLive(
     return {
       success: true,
       lines: ['Preview refreshed.'],
-      note: 'Live preview in your browser.',
+      note: 'Live preview while you type.',
       webSrcDoc: buildPreviewDocument(level, trimmed),
     };
   }
 
   if (level.preview === 'console' && track === 'java') {
-    return runJavaForArena(trimmed, stdin, signal);
+    if (signal?.aborted) {
+      return { success: false, lines: ['Run cancelled.'], note: '' };
+    }
+    const result = await executeWithPiston(trimmed, 'java', stdin, signal);
+    if (signal?.aborted) {
+      return { success: false, lines: ['Run cancelled.'], note: '' };
+    }
+    return formatJavaRun(
+      result.output,
+      result.error || (!result.success ? 'Could not run your code. Try again in a moment.' : ''),
+      result.success,
+    );
   }
 
   if (level.preview === 'sql' || track === 'jdbc') {
@@ -126,12 +119,7 @@ export async function runArenaLive(
   return { success: false, lines: ['No runner configured for this level.'], note: '' };
 }
 
-/** Whether this level uses optional stdin input in the UI. */
-export function usesRemoteRunner(_level: CodeLevel, _track: TrackId): boolean {
-  return false;
-}
-
-export function usesBrowserJava(level: CodeLevel, track: TrackId): boolean {
+export function usesLiveJavaRunner(level: CodeLevel, track: TrackId): boolean {
   return level.preview === 'console' && track === 'java';
 }
 

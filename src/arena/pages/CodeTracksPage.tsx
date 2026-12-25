@@ -6,12 +6,11 @@ import { loadCompletedLevelIds, saveCompletedLevelIds } from '../services/guest-
 import { buildPreviewDocument } from '../services/code-preview';
 import {
   runArenaLive,
-  usesBrowserJava,
+  usesLiveJavaRunner,
   usesSqlSandbox,
   type ArenaRunResult,
 } from '../services/arena-live-run';
 import { LevelBrief } from '../components/LevelBrief';
-import { preloadJavaRuntime } from '../../services/javaFreeRun';
 import type { CodeLevel, TrackId } from '../types';
 
 export interface CodeTracksPageProps {
@@ -80,9 +79,6 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
     return () => window.clearTimeout(timer);
   }, [code, level.preview]);
 
-  useEffect(() => {
-    if (track === 'java') preloadJavaRuntime();
-  }, [track]);
 
   const selectLevel = useCallback(
     (id: string) => {
@@ -155,7 +151,7 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
 
   const trackMeta = TRACKS.find((t) => t.id === track);
   const previewDoc = level.preview === 'web' ? buildPreviewDocument(level, previewCode) : '';
-  const isJavaTrack = usesBrowserJava(level, track);
+  const isJavaTrack = usesLiveJavaRunner(level, track);
 
   const outputPanel = (
     <div className="arena-preview-shell" style={{ padding: level.preview === 'web' ? 0 : '0.75rem', overflow: 'auto' }}>
@@ -179,7 +175,7 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
       ) : (
         <p className="arena-muted" style={{ fontSize: '0.85rem' }}>
           {isJavaTrack
-            ? 'Click Run code to run Java in your browser. First run may take a moment to load.'
+            ? 'Click Run code to compile and run Java.'
             : usesSqlSandbox(level, track)
               ? 'Click Run code to run your SQL in the live sandbox.'
               : level.preview === 'http'

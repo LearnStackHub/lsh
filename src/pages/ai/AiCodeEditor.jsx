@@ -7,7 +7,7 @@ import { html } from '@codemirror/lang-html';
 import { java } from '@codemirror/lang-java';
 import { MySQL, sql } from '@codemirror/lang-sql';
 import SEOHead from '../../components/SEOHead';
-import { runJavaFree, preloadJavaRuntime } from '../../services/javaFreeRun';
+import { executeWithPiston } from '../../services/codeExecutor';
 import './ai-lab.css';
 
 const STARTER = {
@@ -75,9 +75,6 @@ function AiCodeEditor() {
     if (language === 'html') {
       setHtmlPreview(STARTER.html);
     }
-    if (language === 'java') {
-      preloadJavaRuntime();
-    }
   }, [language]);
 
   async function runCode(nextCode = code, nextInput = customInput) {
@@ -108,12 +105,7 @@ function AiCodeEditor() {
     setRunning(true);
     setRunError('');
     try {
-      const response =
-        language === 'java'
-          ? await runJavaFree(trimmed, nextInput)
-          : await import('../../services/codeExecutor').then((m) =>
-              m.executeWithPiston(trimmed, language, nextInput),
-            );
+      const response = await executeWithPiston(trimmed, language, nextInput);
       setResult(response);
       if (!response.success && !response.error) {
         setRunError('Code execution failed. Please review your code and try again.');
