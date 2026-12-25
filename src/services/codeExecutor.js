@@ -154,7 +154,10 @@ export async function executeWithPiston(code, language = 'java', input = '') {
       return {
         success: false,
         output: '',
-        error: data.message || `Execution API error (${response.status})`,
+        error:
+          data.message ||
+          data.error ||
+          'Code execution is temporarily unavailable. Please try again in a few minutes.',
         executionTime: 0
       };
     }
