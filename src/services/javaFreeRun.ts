@@ -1,5 +1,7 @@
-import { runJavaInBrowser } from '../arena/services/java-browser-run';
-import { executeWithPiston } from './codeExecutor';
+import {
+  preloadJavaRuntime,
+  runJavaInBrowser,
+} from '../arena/services/java-browser-run';
 
 export interface JavaRunResult {
   success: boolean;
@@ -7,36 +9,21 @@ export interface JavaRunResult {
   error: string;
 }
 
-/**
- * Free Java execution only: browser runtime first, then optional public CE API (no paid keys).
- */
+export { preloadJavaRuntime };
+
+/** Java runs entirely in the browser (no server round-trip). */
 export async function runJavaFree(
   source: string,
-  input = '',
+  _input = '',
   signal?: AbortSignal,
 ): Promise<JavaRunResult> {
   const browser = await runJavaInBrowser(source, signal);
   if (signal?.aborted) {
     return { success: false, output: '', error: 'Run cancelled.' };
   }
-  if (browser.success) {
-    return { success: true, output: browser.output, error: browser.error };
-  }
-  if (browser.failureKind === 'compile' || browser.failureKind === 'runtime') {
-    return { success: false, output: browser.output, error: browser.error };
-  }
-
-  const remote = await executeWithPiston(source, 'java', input, signal);
-  if (signal?.aborted) {
-    return { success: false, output: '', error: 'Run cancelled.' };
-  }
-  if (remote.success) {
-    return { success: true, output: remote.output, error: remote.error };
-  }
-
-  const err =
-    remote.error ||
-    browser.error ||
-    'Java could not run right now. Try again in a few minutes.';
-  return { success: false, output: browser.output || remote.output, error: err };
+  return {
+    success: browser.success,
+    output: browser.output,
+    error: browser.error,
+  };
 }

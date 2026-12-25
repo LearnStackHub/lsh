@@ -24,7 +24,7 @@ function formatJavaRun(output: string, error: string, success: boolean, note: st
   };
 }
 
-/** Free Java: in-browser runtime, then public CE API if needed (no paid services). */
+/** Java runs 100% in the browser. */
 async function runJavaForArena(
   source: string,
   stdin: string,
@@ -38,7 +38,7 @@ async function runJavaForArena(
     result.output,
     result.error || (!result.success ? 'Could not run your code. Try again in a moment.' : ''),
     result.success,
-    result.success ? 'Run completed.' : '',
+    result.success ? 'Run completed in your browser.' : '',
   );
 }
 

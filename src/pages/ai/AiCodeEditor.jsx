@@ -7,7 +7,7 @@ import { html } from '@codemirror/lang-html';
 import { java } from '@codemirror/lang-java';
 import { MySQL, sql } from '@codemirror/lang-sql';
 import SEOHead from '../../components/SEOHead';
-import { runJavaFree } from '../../services/javaFreeRun';
+import { runJavaFree, preloadJavaRuntime } from '../../services/javaFreeRun';
 import './ai-lab.css';
 
 const STARTER = {
@@ -74,6 +74,9 @@ function AiCodeEditor() {
     setRunError('');
     if (language === 'html') {
       setHtmlPreview(STARTER.html);
+    }
+    if (language === 'java') {
+      preloadJavaRuntime();
     }
   }, [language]);
 

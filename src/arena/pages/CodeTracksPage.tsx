@@ -11,6 +11,7 @@ import {
   type ArenaRunResult,
 } from '../services/arena-live-run';
 import { LevelBrief } from '../components/LevelBrief';
+import { preloadJavaRuntime } from '../../services/javaFreeRun';
 import type { CodeLevel, TrackId } from '../types';
 
 export interface CodeTracksPageProps {
@@ -78,6 +79,10 @@ export const CodeTracksPage: React.FC<CodeTracksPageProps> = ({ initialTrack = '
     const timer = window.setTimeout(() => setPreviewCode(code), 350);
     return () => window.clearTimeout(timer);
   }, [code, level.preview]);
+
+  useEffect(() => {
+    if (track === 'java') preloadJavaRuntime();
+  }, [track]);
 
   const selectLevel = useCallback(
     (id: string) => {

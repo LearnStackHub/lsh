@@ -79,6 +79,15 @@ export default async function handler(req, res) {
     res.status(400).json({ error: 'Unsupported language' });
     return;
   }
+  if (language === 'java') {
+    res.status(400).json({
+      success: false,
+      output: '',
+      error: '',
+      message: 'Java runs in your browser on LearnStackHub. Use Code tracks or Practice Lab.',
+    });
+    return;
+  }
   if (!code.trim()) {
     res.status(400).json({ error: 'Code is required' });
     return;

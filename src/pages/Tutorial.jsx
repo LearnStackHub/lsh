@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { getTopicById, getNavigation, getAllTopics } from '../data';
 import forLoopSource from '../data/corejava/controlflow/ForLoop';
-import { executeWithPiston } from '../services/codeExecutor';
+import { runJavaFree, preloadJavaRuntime } from '../services/javaFreeRun';
 import { useContributions } from '../context/ContributionContext';
 import ContributorBadge from '../components/ContributorBadge';
 import AdSense from '../components/AdSense';
@@ -292,6 +292,7 @@ function Tutorial() {
     if (currentTopic?.code && !isMysqlTopic && !isServletTopic && !isJdbcTopic && !isHibernateTopic && !isCoreJavaTopic && !isHtmlCssTopic) {
       setEditorCode(currentTopic.code);
       setOutput('Click "Run Code" to execute your code');
+      preloadJavaRuntime();
     }
   }, [currentTopic, isMysqlTopic, isServletTopic, isJdbcTopic, isHibernateTopic, isCoreJavaTopic, isHtmlCssTopic]);
 
@@ -330,7 +331,7 @@ function Tutorial() {
     setOutput('Compiling and executing...');
     
     try {
-      const result = await executeWithPiston(editorCode, 'java');
+      const result = await runJavaFree(editorCode);
       
       if (result.success) {
         setOutput(result.output || 'Program executed successfully (no output)');

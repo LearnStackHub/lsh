@@ -77,8 +77,14 @@ function loadCheerpjScript(): Promise<void> {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(`script[src="${CHEERPJ_LOADER}"]`);
     if (existing) {
-      existing.addEventListener('load', () => resolve());
-      existing.addEventListener('error', () => reject(new Error('Could not load the Java runtime.')));
+      if (cheerpj().cheerpjInit) {
+        resolve();
+        return;
+      }
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Could not load the Java runtime.')), {
+        once: true,
+      });
       return;
     }
     const script = document.createElement('script');
@@ -87,6 +93,14 @@ function loadCheerpjScript(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => reject(new Error('Could not load the Java runtime.'));
     document.head.appendChild(script);
+  });
+}
+
+/** Warm the runtime when the user opens a Java editor (reduces first Run wait). */
+export function preloadJavaRuntime(): void {
+  if (typeof window === 'undefined') return;
+  void ensureCheerpj().catch(() => {
+    resetCheerpjLoader();
   });
 }
 
@@ -171,9 +185,9 @@ export async function runJavaInBrowser(
     const compileRc = await withTimeout(
       cheerpj().cheerpjRunMain(
         'com.sun.tools.javac.Main',
-        '/files/',
+        '',
         '-d',
-        '/files/',
+        '/files/out',
         sourcePath,
       ),
       COMPILE_TIMEOUT_MS,
@@ -195,7 +209,7 @@ export async function runJavaInBrowser(
     capture.detach();
     const runCapture = attachConsoleCapture();
     const runRc = await withTimeout(
-      cheerpj().cheerpjRunMain(mainClass, '/files/'),
+      cheerpj().cheerpjRunMain(mainClass, '/files/out'),
       RUN_TIMEOUT_MS,
       'Program ran too long and was stopped.',
       signal,
