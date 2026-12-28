@@ -9,7 +9,7 @@ export const ANNIVERSARY_CAMPAIGN = {
     'Real-world projects',
     'Individual mentorship',
   ],
-  schedule: '3 months · 6 days a week · 2 hours daily',
+  schedule: '3 months · 5 days a week · 2 hours daily',
   tagline: 'Your Skills. Your Growth. Our Commitment.',
   dailyTimings: '7:30 PM – 9:30 PM IST',
   trainingDays: 'Monday – Saturday',
