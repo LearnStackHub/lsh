@@ -12,7 +12,7 @@ export const ANNIVERSARY_CAMPAIGN = {
   schedule: '3 months · 5 days a week · 2 hours daily',
   tagline: 'Your Skills. Your Growth. Our Commitment.',
   dailyTimings: '7:30 PM – 9:30 PM IST',
-  trainingDays: 'Monday – Saturday',
+  trainingDays: 'Monday – Friday',
   testDate: '25 January 2027',
   batchStart: 'February 2027',
   batchSize: 20,
@@ -209,7 +209,7 @@ Shared rhythm across tracks: Month 1 builds fundamentals and discipline; Month 2
     id: 'schedule',
     question: 'Training schedule: Exact daily timings',
     answer: `• Duration: 3 months  
-• **Mandatory live classes:** Monday – Saturday (6 days per week), **2 hours per day — 7:30 PM – 9:30 PM IST**  
+• **Mandatory live classes:** Monday – Friday (5 days per week), **2 hours per day — 7:30 PM – 9:30 PM IST**  
 • **Sunday:** No scheduled live class. Optional mentor office hours may be offered on select Sundays for doubt-clearing (sign-up slots shared weekly). Sunday is otherwise for self-study and assignments.
 
 Calendar adjustments for public holidays will be communicated in advance.`,
