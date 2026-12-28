@@ -271,6 +271,15 @@ Full terms are emailed with your payment receipt; contact careers@learnstackhub.
   },
 ];
 
+export const BOOKING_SUCCESS_UI = {
+  title: 'Your slot is booked',
+  emailLine: 'You will receive a confirmation email shortly with your booking details.',
+  emailHint: 'If it does not arrive within a few minutes, check your spam folder or contact careers@learnstackhub.com.',
+  qualifierDetail: 'Your qualifier assessment slot for 25 January 2027 is reserved.',
+  trainingDetail: 'Your training seat for the February 2027 cohort is reserved.',
+  duplicateNote: 'This payment was already recorded — your slot remains confirmed.',
+};
+
 export const CORPORATE_PRODUCTS = {
   qualifier_test: {
     id: 'qualifier_test',

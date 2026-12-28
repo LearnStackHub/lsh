@@ -82,8 +82,8 @@ export default async function handler(req, res) {
       paymentId,
       message:
         product.id === 'qualifier_test'
-          ? 'Qualifier test slot booked. We will email your test link and schedule details.'
-          : 'Training seat reserved. Our team will contact you with onboarding details.',
+          ? 'Qualifier test slot reserved.'
+          : 'Training seat reserved.',
     });
   } catch (error) {
     console.error('anniversary-corporate-verify failed:', error?.message || error);

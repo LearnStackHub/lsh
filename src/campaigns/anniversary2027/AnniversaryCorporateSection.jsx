@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CalendarDays, ChevronDown, Sparkles } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronDown, Sparkles } from 'lucide-react';
 import {
   ANNIVERSARY_CAMPAIGN,
+  BOOKING_SUCCESS_UI,
   CAREER_SUPPORT,
   CORPORATE_COURSES,
   COHORT_TEAM_CAPSTONE,
@@ -60,7 +61,12 @@ export default function AnniversaryCorporateSection() {
         mobile: form.mobile.replace(/\D/g, ''),
         course: form.course,
       });
-      setSuccess(result);
+      const courseLabel = CORPORATE_COURSES.find((c) => c.id === form.course)?.label || form.course;
+      setSuccess({
+        ...result,
+        email: form.email.trim(),
+        courseLabel,
+      });
       setForm(INITIAL_FORM);
     } catch (err) {
       const msg = err?.message || 'Something went wrong';
@@ -215,6 +221,36 @@ export default function AnniversaryCorporateSection() {
         </div>
 
         <div className="lsh-anniv2027__body">
+          {success?.ok ? (
+            <div className="lsh-anniv2027__booked" role="status" aria-live="polite">
+              <div className="lsh-anniv2027__booked-head">
+                <CheckCircle2 size={28} aria-hidden />
+                <h4>{BOOKING_SUCCESS_UI.title}</h4>
+              </div>
+              <p className="lsh-anniv2027__booked-detail">
+                {success.productId === 'qualifier_test'
+                  ? BOOKING_SUCCESS_UI.qualifierDetail
+                  : BOOKING_SUCCESS_UI.trainingDetail}
+                {success.courseLabel ? (
+                  <>
+                    {' '}
+                    <strong>Track:</strong> {success.courseLabel}
+                  </>
+                ) : null}
+              </p>
+              {success.email ? (
+                <p className="lsh-anniv2027__booked-email">
+                  <strong>Confirmation sent to:</strong> {success.email}
+                </p>
+              ) : null}
+              <p className="lsh-anniv2027__booked-line">{BOOKING_SUCCESS_UI.emailLine}</p>
+              <p className="lsh-anniv2027__booked-hint">{BOOKING_SUCCESS_UI.emailHint}</p>
+              {success.duplicate ? (
+                <p className="lsh-anniv2027__booked-duplicate">{BOOKING_SUCCESS_UI.duplicateNote}</p>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="lsh-anniv2027__enroll" id="cohort-enrollment">
             <h3>Enrollment</h3>
             <div className="lsh-anniv2027__fields">
@@ -265,11 +301,6 @@ export default function AnniversaryCorporateSection() {
             {error ? (
               <p className="lsh-anniv2027__error" role="alert">
                 {error}
-              </p>
-            ) : null}
-            {success?.message ? (
-              <p className="lsh-anniv2027__success" role="status">
-                {success.message}
               </p>
             ) : null}
           </div>

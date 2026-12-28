@@ -476,6 +476,61 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     gap: 1.75rem;
   }
+
+  .lsh-anniv2027__booked {
+    grid-column: 1 / -1;
+  }
+}
+
+.lsh-anniv2027__booked {
+  padding: 1.35rem 1.4rem;
+  border-radius: 0.85rem;
+  border: 1px solid #6ee7b7;
+  background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+  color: #064e3b;
+  box-shadow: 0 12px 32px rgba(16, 185, 129, 0.15);
+}
+
+.lsh-anniv2027__booked-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.lsh-anniv2027__booked-head h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.lsh-anniv2027__booked-head svg {
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.lsh-anniv2027__booked-detail,
+.lsh-anniv2027__booked-email,
+.lsh-anniv2027__booked-line {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #065f46;
+}
+
+.lsh-anniv2027__booked-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #047857;
+}
+
+.lsh-anniv2027__booked-duplicate {
+  margin: 0.75rem 0 0;
+  font-size: 0.82rem;
+  color: #0f766e;
+  font-style: italic;
 }
 
 .lsh-anniv2027__enroll {
