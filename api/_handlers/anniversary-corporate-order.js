@@ -12,7 +12,9 @@ export default async function handler(req, res) {
     }
 
     const { createRazorpayOrder, isRazorpayConfigured, parseJsonBody } = await import('../_lib/razorpay.js');
-    const { validateAnniversaryBooking } = await import('../_lib/anniversaryCorporate2027.js');
+    const { validateAnniversaryBooking, resolveAnniversaryPricing } = await import(
+      '../_lib/anniversaryCorporate2027.js'
+    );
     if (!isRazorpayConfigured()) {
       res.status(503).json({ error: 'Payments are temporarily unavailable. Please try again later.' });
       return;
@@ -31,10 +33,17 @@ export default async function handler(req, res) {
     }
 
     const { product, name, email, mobile, course, productId } = validation.data;
+    const couponCodeRaw = body.couponCode;
+
+    const pricing = resolveAnniversaryPricing(product, couponCodeRaw);
+    if (!pricing.ok) {
+      res.status(400).json({ error: pricing.error });
+      return;
+    }
 
     const receipt = `ann_${Date.now()}`.slice(0, 40);
     const order = await createRazorpayOrder({
-      amountPaise: product.amountPaise,
+      amountPaise: pricing.amountPaise,
       currency: 'INR',
       receipt,
       notes: {
@@ -44,6 +53,8 @@ export default async function handler(req, res) {
         email,
         mobile,
         name: name.slice(0, 60),
+        couponCode: pricing.couponCode || '',
+        originalAmountPaise: String(pricing.originalAmountPaise),
       },
     });
 
@@ -55,6 +66,12 @@ export default async function handler(req, res) {
       productId,
       productLabel: product.label,
       booking: { name, email, mobile, course },
+      pricing: {
+        amountPaise: pricing.amountPaise,
+        originalAmountPaise: pricing.originalAmountPaise,
+        couponCode: pricing.couponCode,
+        discountPercent: pricing.discountPercent,
+      },
     });
   } catch (error) {
     console.error('anniversary-corporate-order failed:', error?.message || error);

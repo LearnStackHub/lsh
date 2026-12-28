@@ -15,6 +15,72 @@ const PRODUCTS = {
 
 const COURSE_IDS = new Set(['java-fullstack-ai', 'aws-devops-ai', 'react']);
 
+/** Anniversary cohort coupons — validated server-side only. */
+const ANNIVERSARY_COUPONS = {
+  LSH2027T: {
+    percentOff: 25,
+    /** Invalid from 2 January 2027 00:00 IST onwards. */
+    validUntilMs: Date.parse('2027-01-01T23:59:59.999+05:30'),
+  },
+};
+
+const MIN_CHECKOUT_PAISE = 100;
+
+export function normalizeAnniversaryCouponCode(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
+}
+
+export function validateAnniversaryCoupon(couponCodeRaw, nowMs = Date.now()) {
+  const code = normalizeAnniversaryCouponCode(couponCodeRaw);
+  if (!code) {
+    return { ok: true, code: '', percentOff: 0 };
+  }
+
+  const config = ANNIVERSARY_COUPONS[code];
+  if (!config) {
+    return { ok: false, error: 'Invalid coupon code' };
+  }
+  if (nowMs > config.validUntilMs) {
+    return { ok: false, error: 'This coupon expired on 1 January 2027' };
+  }
+
+  return { ok: true, code, percentOff: config.percentOff };
+}
+
+export function resolveAnniversaryPricing(product, couponCodeRaw, nowMs = Date.now()) {
+  const originalAmountPaise = product.amountPaise;
+  const couponCheck = validateAnniversaryCoupon(couponCodeRaw, nowMs);
+  if (!couponCheck.ok) {
+    return couponCheck;
+  }
+
+  if (!couponCheck.code) {
+    return {
+      ok: true,
+      amountPaise: originalAmountPaise,
+      originalAmountPaise,
+      couponCode: '',
+      discountPercent: 0,
+    };
+  }
+
+  const amountPaise = Math.max(
+    MIN_CHECKOUT_PAISE,
+    Math.round((originalAmountPaise * (100 - couponCheck.percentOff)) / 100)
+  );
+
+  return {
+    ok: true,
+    amountPaise,
+    originalAmountPaise,
+    couponCode: couponCheck.code,
+    discountPercent: couponCheck.percentOff,
+  };
+}
+
 export function getAnniversaryProduct(productId) {
   return PRODUCTS[String(productId || '').trim()] || null;
 }
@@ -68,6 +134,9 @@ export async function saveAnniversaryBooking(db, payload) {
     productId: payload.productId,
     productLabel: payload.productLabel,
     amountPaise: payload.amountPaise,
+    originalAmountPaise: payload.originalAmountPaise ?? payload.amountPaise,
+    couponCode: payload.couponCode || '',
+    discountPercent: payload.discountPercent ?? 0,
     currency: 'INR',
     orderId: payload.orderId,
     paymentId: payload.paymentId,

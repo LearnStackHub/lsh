@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { CalendarDays, CheckCircle2, ChevronDown, Sparkles } from 'lucide-react';
 import {
   ANNIVERSARY_CAMPAIGN,
+  ANNIVERSARY_COUPON_PROMO,
   BOOKING_SUCCESS_UI,
+  previewAnniversaryCoupon,
+  previewProductPrice,
   CAREER_SUPPORT,
   CORPORATE_COURSES,
   COHORT_TEAM_CAPSTONE,
@@ -15,7 +18,13 @@ import { startAnniversaryCheckout } from './anniversaryPayment';
 import FaqAnswer from './FaqAnswer';
 import './anniversary-campaign.css';
 
-const INITIAL_FORM = { name: '', email: '', mobile: '', course: CORPORATE_COURSES[0].id };
+const INITIAL_FORM = {
+  name: '',
+  email: '',
+  mobile: '',
+  course: CORPORATE_COURSES[0].id,
+  couponCode: '',
+};
 
 function validateClientForm(form) {
   if (form.name.trim().length < 2) return 'Enter your full name';
@@ -37,6 +46,8 @@ export default function AnniversaryCorporateSection() {
   const [success, setSuccess] = useState(null);
   const [openSyllabusId, setOpenSyllabusId] = useState(TRACK_SYLLABI[0].courseId);
 
+  const couponPreview = previewAnniversaryCoupon(form.couponCode);
+
   const onField = (key, value) => {
     setError('');
     setSuccess(null);
@@ -52,6 +63,12 @@ export default function AnniversaryCorporateSection() {
       return;
     }
 
+    const couponCheck = previewAnniversaryCoupon(form.couponCode);
+    if (couponCheck.status === 'invalid' || couponCheck.status === 'expired') {
+      setError(couponCheck.message);
+      return;
+    }
+
     setBusy(productId);
     try {
       const result = await startAnniversaryCheckout({
@@ -60,6 +77,7 @@ export default function AnniversaryCorporateSection() {
         email: form.email.trim(),
         mobile: form.mobile.replace(/\D/g, ''),
         course: form.course,
+        couponCode: form.couponCode.trim(),
       });
       const courseLabel = CORPORATE_COURSES.find((c) => c.id === form.course)?.label || form.course;
       setSuccess({
@@ -243,6 +261,11 @@ export default function AnniversaryCorporateSection() {
                   <strong>Confirmation sent to:</strong> {success.email}
                 </p>
               ) : null}
+              {success.pricing?.couponCode ? (
+                <p className="lsh-anniv2027__booked-email">
+                  <strong>Coupon applied:</strong> {success.pricing.discountPercent}% discount on this booking.
+                </p>
+              ) : null}
               <p className="lsh-anniv2027__booked-line">{BOOKING_SUCCESS_UI.emailLine}</p>
               <p className="lsh-anniv2027__booked-hint">{BOOKING_SUCCESS_UI.emailHint}</p>
               {success.duplicate ? (
@@ -296,6 +319,32 @@ export default function AnniversaryCorporateSection() {
                   ))}
                 </select>
               </label>
+              <label className="lsh-anniv2027__field lsh-anniv2027__field--full">
+                Coupon code (optional)
+                <input
+                  type="text"
+                  value={form.couponCode}
+                  onChange={(e) => onField('couponCode', e.target.value.toUpperCase())}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={32}
+                />
+              </label>
+              {couponPreview.status === 'valid' ||
+              couponPreview.status === 'invalid' ||
+              couponPreview.status === 'expired' ? (
+                <p
+                  className={
+                    couponPreview.status === 'valid'
+                      ? 'lsh-anniv2027__coupon-hint lsh-anniv2027__coupon-hint--valid'
+                      : 'lsh-anniv2027__coupon-hint lsh-anniv2027__coupon-hint--bad'
+                  }
+                >
+                  {couponPreview.status === 'valid'
+                    ? `Coupon applied — ${couponPreview.percentOff}% off. Prices update below.`
+                    : couponPreview.message}
+                </p>
+              ) : null}
             </div>
 
             {error ? (
@@ -306,27 +355,41 @@ export default function AnniversaryCorporateSection() {
           </div>
 
           <div className="lsh-anniv2027__plans">
-            {Object.values(CORPORATE_PRODUCTS).map((product) => (
-              <article key={product.id} className="lsh-anniv2027__plan">
-                <div className="lsh-anniv2027__plan-head">
-                  <h4>{product.title}</h4>
-                  <p className="lsh-anniv2027__plan-price">{product.priceLabel}</p>
-                </div>
-                <p className="lsh-anniv2027__plan-desc">{product.description}</p>
-                <button
-                  type="button"
-                  className={
-                    product.id === 'training_direct'
-                      ? 'lsh-anniv2027__plan-cta lsh-anniv2027__plan-cta--gold'
-                      : 'lsh-anniv2027__plan-cta'
-                  }
-                  disabled={!!busy}
-                  onClick={() => pay(product.id)}
-                >
-                  {busy === product.id ? 'Processing…' : product.cta}
-                </button>
-              </article>
-            ))}
+            {Object.values(CORPORATE_PRODUCTS).map((product) => {
+              const price = previewProductPrice(product.amountInr, couponPreview);
+              const ctaLabel =
+                busy === product.id
+                  ? 'Processing…'
+                  : `${product.cta} — ${price.label}`;
+              return (
+                <article key={product.id} className="lsh-anniv2027__plan">
+                  <div className="lsh-anniv2027__plan-head">
+                    <h4>{product.title}</h4>
+                    <div className="lsh-anniv2027__plan-prices">
+                      {price.originalInr ? (
+                        <p className="lsh-anniv2027__plan-price lsh-anniv2027__plan-price--was">
+                          {price.originalLabel}
+                        </p>
+                      ) : null}
+                      <p className="lsh-anniv2027__plan-price">{price.label}</p>
+                    </div>
+                  </div>
+                  <p className="lsh-anniv2027__plan-desc">{product.description}</p>
+                  <button
+                    type="button"
+                    className={
+                      product.id === 'training_direct'
+                        ? 'lsh-anniv2027__plan-cta lsh-anniv2027__plan-cta--gold'
+                        : 'lsh-anniv2027__plan-cta'
+                    }
+                    disabled={!!busy}
+                    onClick={() => pay(product.id)}
+                  >
+                    {ctaLabel}
+                  </button>
+                </article>
+              );
+            })}
           </div>
         </div>
 

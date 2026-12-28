@@ -14,9 +14,11 @@ export default async function handler(req, res) {
     const { isRazorpayConfigured, parseJsonBody, verifyPaymentSignature } = await import(
       '../_lib/razorpay.js'
     );
-    const { saveAnniversaryBooking, validateAnniversaryBooking } = await import(
-      '../_lib/anniversaryCorporate2027.js'
-    );
+    const {
+      resolveAnniversaryPricing,
+      saveAnniversaryBooking,
+      validateAnniversaryBooking,
+    } = await import('../_lib/anniversaryCorporate2027.js');
     const { getFirebaseAdminApp } = await import('../_lib/firebaseAdmin.js');
     const { getFirestore } = await import('firebase-admin/firestore');
 
@@ -62,6 +64,11 @@ export default async function handler(req, res) {
 
     const db = getFirestore(app);
     const { product, name, email, mobile, course } = validation.data;
+    const pricing = resolveAnniversaryPricing(product, body.couponCode);
+    if (!pricing.ok) {
+      res.status(400).json({ error: pricing.error || 'Invalid coupon' });
+      return;
+    }
 
     const saved = await saveAnniversaryBooking(db, {
       name,
@@ -70,7 +77,10 @@ export default async function handler(req, res) {
       course,
       productId: product.id,
       productLabel: product.label,
-      amountPaise: product.amountPaise,
+      amountPaise: pricing.amountPaise,
+      originalAmountPaise: pricing.originalAmountPaise,
+      couponCode: pricing.couponCode,
+      discountPercent: pricing.discountPercent,
       orderId,
       paymentId,
     });
@@ -80,6 +90,12 @@ export default async function handler(req, res) {
       duplicate: saved.duplicate,
       productId: product.id,
       paymentId,
+      pricing: {
+        amountPaise: pricing.amountPaise,
+        originalAmountPaise: pricing.originalAmountPaise,
+        couponCode: pricing.couponCode,
+        discountPercent: pricing.discountPercent,
+      },
       message:
         product.id === 'qualifier_test'
           ? 'Qualifier test slot reserved.'

@@ -20,11 +20,11 @@ function loadRazorpayScript() {
   return scriptPromise;
 }
 
-export async function startAnniversaryCheckout({ productId, name, email, mobile, course }) {
+export async function startAnniversaryCheckout({ productId, name, email, mobile, course, couponCode }) {
   const orderRes = await fetch('/api/anniversary-corporate-order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ productId, name, email, mobile, course }),
+    body: JSON.stringify({ productId, name, email, mobile, course, couponCode }),
   });
   const order = await orderRes.json().catch(() => ({}));
   if (!orderRes.ok) {
@@ -62,6 +62,7 @@ export async function startAnniversaryCheckout({ productId, name, email, mobile,
               email,
               mobile,
               course,
+              couponCode,
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,

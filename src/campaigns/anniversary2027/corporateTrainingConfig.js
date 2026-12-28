@@ -271,6 +271,59 @@ Full terms are emailed with your payment receipt; contact careers@learnstackhub.
   },
 ];
 
+export const ANNIVERSARY_COUPON_PROMO = {
+  code: 'LSH2027T',
+  percentOff: 25,
+  validUntilLabel: '1 January 2027',
+  /** Keep in sync with api/_lib/anniversaryCorporate2027.js */
+  validUntilMs: Date.parse('2027-01-01T23:59:59.999+05:30'),
+};
+
+export function normalizeCouponInput(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
+}
+
+/** UI preview only — checkout amount is enforced on the server. */
+export function previewAnniversaryCoupon(couponCodeRaw, nowMs = Date.now()) {
+  const code = normalizeCouponInput(couponCodeRaw);
+  if (!code) return { status: 'empty' };
+  if (code !== ANNIVERSARY_COUPON_PROMO.code) {
+    return { status: 'invalid', message: 'Coupon not recognized' };
+  }
+  if (nowMs > ANNIVERSARY_COUPON_PROMO.validUntilMs) {
+    return { status: 'expired', message: 'This coupon expired on 1 January 2027' };
+  }
+  return { status: 'valid', code, percentOff: ANNIVERSARY_COUPON_PROMO.percentOff };
+}
+
+export function formatInrPrice(amountInr) {
+  return `₹${amountInr.toLocaleString('en-IN')}`;
+}
+
+export function discountedAmountInr(amountInr, percentOff) {
+  return Math.max(1, Math.round((amountInr * (100 - percentOff)) / 100));
+}
+
+export function previewProductPrice(amountInr, couponPreview) {
+  if (couponPreview.status !== 'valid') {
+    return {
+      displayInr: amountInr,
+      originalInr: null,
+      label: formatInrPrice(amountInr),
+    };
+  }
+  const displayInr = discountedAmountInr(amountInr, couponPreview.percentOff);
+  return {
+    displayInr,
+    originalInr: amountInr,
+    label: formatInrPrice(displayInr),
+    originalLabel: formatInrPrice(amountInr),
+  };
+}
+
 export const BOOKING_SUCCESS_UI = {
   title: 'Your slot is booked',
   emailLine: 'You will receive a confirmation email shortly with your booking details.',

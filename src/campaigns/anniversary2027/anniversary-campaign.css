@@ -563,6 +563,38 @@
   grid-column: 1 / -1;
 }
 
+.lsh-anniv2027__coupon-hint {
+  grid-column: 1 / -1;
+  margin: -0.35rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.lsh-anniv2027__coupon-hint--valid {
+  color: #047857;
+  font-weight: 600;
+}
+
+.lsh-anniv2027__coupon-hint--bad {
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.lsh-anniv2027__plan-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.lsh-anniv2027__plan-price--was {
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  color: rgba(226, 232, 240, 0.55) !important;
+  text-decoration: line-through;
+}
+
 .lsh-anniv2027__field {
   display: flex;
   flex-direction: column;
