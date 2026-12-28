@@ -40,6 +40,8 @@ import Java8Icon from '../components/icons/Java8Icon';
 import MicroservicesIcon from '../components/icons/MicroservicesIcon';
 import SpringAiIcon from '../components/icons/SpringAiIcon';
 import logoImage from '../assets/LSH.png';
+import AnniversaryCorporateSection from '../campaigns/anniversary2027/AnniversaryCorporateSection';
+import { isAnniversaryCorporateVisible } from '../campaigns/anniversary2027/corporateTrainingConfig';
 
 const VALUE_PROPS = [
   { icon: BookOpen, label: 'Structured tutorials', detail: 'Step-by-step Java full-stack paths' },
@@ -104,6 +106,8 @@ function Home() {
     <div className="home-page landing-page home-page--premium">
       <SEOHead />
       <StructuredData type="WebSite" />
+
+      {isAnniversaryCorporateVisible() ? <AnniversaryCorporateSection /> : null}
 
       <section className="home-hero home-hero--premium">
         <div className="home-hero-glow home-hero-glow--1" aria-hidden />

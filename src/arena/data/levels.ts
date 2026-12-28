@@ -16,7 +16,7 @@ function hasTag(source: string, pattern: RegExp): boolean {
   return pattern.test(source);
 }
 
-/** Ignore `//` and `/* */` so hints in comments do not pass automated checks. */
+/** Strip line and block comments so hints in comments do not pass automated checks. */
 function stripJavaComments(source: string): string {
   return source
     .replace(/\/\/[^\n]*/g, '')
@@ -45,7 +45,11 @@ function htmlChecks(order: number): CodeCheck[] {
     checks.push(
       { id: 'markup', label: 'Uses angle brackets', test: (s) => /<[a-z]/i.test(s) },
       { id: 'text', label: 'Includes visible text', test: (s) => />([^<]{3,})</.test(s) },
-      { id: 'order', label: `References level ${order}`, test: (s) => new RegExp(`level\\s*${order}|exercise\\s*${order}`, 'i').test(s) },
+      {
+        id: 'level-ref',
+        label: 'References level ' + order,
+        test: (s) => new RegExp(`level\\s*${order}|exercise\\s*${order}`, 'i').test(s),
+      },
     );
   }
   return checks;
