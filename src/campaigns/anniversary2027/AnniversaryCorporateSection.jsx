@@ -289,13 +289,13 @@ export default function AnniversaryCorporateSection() {
                 />
               </label>
               <label className="lsh-anniv2027__field">
-                Work email
+                Email
                 <input
                   type="email"
                   autoComplete="email"
                   value={form.email}
                   onChange={(e) => onField('email', e.target.value)}
-                  placeholder="name@company.com"
+                  placeholder="your.email@example.com"
                 />
               </label>
               <label className="lsh-anniv2027__field">
